@@ -1,0 +1,4 @@
+- Builds web UI as a single HTML page using Tailwind CSS (CDN) plus vanilla JavaScript and jQuery, rather than frameworks or build tooling. Confidence: 0.8
+- When handed a reference design or screenshot, expects an exact visual replica — matching the reference's sections, layout, and components — not a loose interpretation of the brief. Confidence: 0.7
+- Expects site builds delivered complete end-to-end ("everything", all pages and flows) rather than stopping at one or two pages and asking whether to continue; scope up front, finish it, then offer extensions. Confidence: 0.85
+- Grants creative latitude on underspecified work: expects the agent to commit to its own ideas on its own initiative ("if you have unique idea work on your idea") rather than pausing for direction. Confidence: 0.7

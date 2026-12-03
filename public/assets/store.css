@@ -1,0 +1,46 @@
+/* ===== Storefront glue: header/footer helpers + JS-enhanced states ===== */
+
+a { text-decoration: none; color: inherit; }
+button { background: none; border: 0; cursor: pointer; font: inherit; color: inherit; }
+ul { list-style: none; margin: 0; padding: 0; }
+svg { display: block; }
+
+#site-header .hb-logo svg { display: block; height: 32px; width: 32px; flex-shrink: 0; }
+
+@media (min-width: 768px) {
+  #primary-nav { display: flex !important; }
+  .menu-icon { display: none !important; }
+  .account-icon { display: grid !important; }
+}
+@media (max-width: 767px) {
+  #mobile-menu.is-open { display: block !important; }
+}
+@media (min-width: 900px) {
+  .footer-cols-grid { grid-template-columns: 320px minmax(0, 1fr) !important; }
+}
+
+.hb-icon:hover { background: var(--sand); color: var(--terra) !important; }
+.footer-link:hover { color: var(--terra) !important; }
+#site-header.hb-header-stuck { box-shadow: 0 6px 22px -14px rgba(70, 50, 35, .45); }
+
+@media (max-width: 420px) {
+  #site-header .wrap { padding-inline: 12px; gap: 8px; }
+  #site-header .hb-icon { height: 34px; width: 34px; }
+  #site-header .header-actions { gap: 1px; }
+  #site-header .hb-logo span span:first-child { font-size: 16px; letter-spacing: -.02em; }
+  #site-header .hb-logo span span:last-child { font-size: 8.5px; }
+  #site-header .hb-logo svg { height: 26px !important; width: 26px !important; }
+  #site-header .hb-icon svg { height: 18px !important; width: 18px !important; }
+  .drawer-panel { max-width: 100%; }
+}
+
+/* Search results rows */
+.search-row { display: flex; align-items: center; gap: 12px; border-radius: 12px; border: 1px solid var(--line); background: #fff; padding: 10px; margin-bottom: 8px; transition: border-color .2s; }
+.search-row:hover { border-color: #E3C9BC; }
+.search-thumb { display: grid; place-items: center; height: 52px; width: 52px; flex-shrink: 0; overflow: hidden; border-radius: 8px; }
+.search-thumb svg { height: 100%; width: 100%; }
+
+/* Reveal + bar-fill are already in app.css; nothing extra needed. */
+
+/* Section heading utilities reused inline, but provide typographic defaults */
+.sr-only-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
