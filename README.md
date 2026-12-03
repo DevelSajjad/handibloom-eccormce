@@ -91,4 +91,4 @@ routes/web.php
 ## Notes
 
 - This is a demo: no payment is taken and no goods ship.
-- Shipping rules: free over ₹999, else ₹60; express ₹140; studio pickup free; COD +₹40.
+- Shipping rules: free over ৳999, else ৳60; express ৳140; studio pickup free; COD +৳40.

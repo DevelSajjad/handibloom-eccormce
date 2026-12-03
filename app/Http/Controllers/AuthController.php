@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\User;
+use App\Support\LoginLockout;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
@@ -26,18 +27,41 @@ class AuthController extends Controller
             'password' => ['required', 'string'],
         ]);
 
+        $lockKey = LoginLockout::key($request, $credentials['email']);
+
+        if (LoginLockout::isLocked($lockKey)) {
+            return $this->lockoutResponse($request, $lockKey);
+        }
+
         if (! Auth::attempt($credentials, $request->boolean('remember'))) {
+            LoginLockout::recordFailure($lockKey);
+
+            if (LoginLockout::isLocked($lockKey)) {
+                return $this->lockoutResponse($request, $lockKey);
+            }
+
             return back()
                 ->withInput($request->only('email'))
                 ->withErrors(['email' => 'Those details do not match an account.']);
         }
 
+        LoginLockout::clear($lockKey);
         $request->session()->regenerate();
 
         $name = str($request->user()->name)->before(' ')->toString();
 
         return redirect()->intended(route('account'))
             ->with('status', 'Welcome back, '.$name.'.');
+    }
+
+    protected function lockoutResponse(Request $request, string $key)
+    {
+        $seconds = LoginLockout::secondsRemaining($key);
+
+        return back()
+            ->withInput($request->only('email'))
+            ->withErrors(['email' => LoginLockout::message($seconds)])
+            ->with('lockout', ['seconds' => $seconds]);
     }
 
     public function showRegister()

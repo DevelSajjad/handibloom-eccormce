@@ -102,8 +102,8 @@
               <input type="radio" name="shipping" value="standard" checked />
               <span class="radio-dot" aria-hidden="true"></span>
               <span class="radio-body">
-                <span class="radio-title">Standard delivery <span class="radio-price">₹60</span></span>
-                <span class="radio-note">5–7 days, tracked with Delhivery. Free over ₹999.</span>
+                <span class="radio-title">Standard delivery <span class="radio-price">৳60</span></span>
+                <span class="radio-note">5–7 days, tracked with Delhivery. Free over ৳999.</span>
               </span>
               <svg class="radio-icon" aria-hidden="true"><use href="#i-truck"/></svg>
             </label>
@@ -111,7 +111,7 @@
               <input type="radio" name="shipping" value="express" />
               <span class="radio-dot" aria-hidden="true"></span>
               <span class="radio-body">
-                <span class="radio-title">Express delivery <span class="radio-price">₹140</span></span>
+                <span class="radio-title">Express delivery <span class="radio-price">৳140</span></span>
                 <span class="radio-note">2–3 days. Only for pieces already made — we will tell you if not.</span>
               </span>
               <svg class="radio-icon" aria-hidden="true"><use href="#i-box"/></svg>
@@ -194,7 +194,7 @@
               <input type="radio" name="pay" value="cod" />
               <span class="radio-dot" aria-hidden="true"></span>
               <span class="radio-body">
-                <span class="radio-title">Cash on delivery <span class="radio-price">+₹40</span></span>
+                <span class="radio-title">Cash on delivery <span class="radio-price">+৳40</span></span>
                 <span class="radio-note">Pay the courier. Adds a handling fee.</span>
               </span>
               <svg class="radio-icon" aria-hidden="true"><use href="#i-cod"/></svg>
@@ -244,7 +244,7 @@
             <div><span>Subtotal</span><span id="sum-sub">{{ money($subtotal) }}</span></div>
             <div id="row-discount" @if (! $promo) hidden @endif><span id="discount-label">Discount{{ $promo ? ' ('.$promo.')' : '' }}</span><span id="sum-discount">—</span></div>
             <div><span>Delivery</span><span id="sum-ship">{{ $subtotal >= 999 ? 'Free' : money(60) }}</span></div>
-            <div id="row-cod" hidden><span>COD handling</span><span>₹40</span></div>
+            <div id="row-cod" hidden><span>COD handling</span><span>৳40</span></div>
             <div class="is-total"><span>Total</span><span id="sum-total">{{ money($subtotal + ($subtotal >= 999 ? 0 : 60)) }}</span></div>
           </div>
 
@@ -270,7 +270,7 @@
     var FREE = 999, FLAT = 60, EXPRESS = 140, COD = 40;
     var promo = @json($promo);
 
-    function money(n) { return '\u20B9' + Number(n).toLocaleString('en-IN'); }
+    function money(n) { return '\u09F3' + Number(n).toLocaleString('en-IN'); }
     function payMethod() { return $('input[name="pay"]:checked').val(); }
 
     function discount() {

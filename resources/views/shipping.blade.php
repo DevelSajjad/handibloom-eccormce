@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
 @section('title', 'Shipping & delivery — HandiBloom')
-@section('description', 'How HandiBloom ships: made-to-order timing, delivery partners, free shipping over ₹999 and what happens if something goes wrong.')
+@section('description', 'How HandiBloom ships: made-to-order timing, delivery partners, free shipping over ৳999 and what happens if something goes wrong.')
 
 @section('content')
   <div class="wrap" style="padding-top:24px">
@@ -24,11 +24,11 @@
 
         <h2>What it costs</h2>
         <ul>
-          <li><strong>Free standard delivery</strong> on orders over ₹999.</li>
-          <li><strong>₹60</strong> flat for standard delivery under ₹999.</li>
-          <li><strong>₹140</strong> for express, only on pieces that are already made.</li>
+          <li><strong>Free standard delivery</strong> on orders over ৳999.</li>
+          <li><strong>৳60</strong> flat for standard delivery under ৳999.</li>
+          <li><strong>৳140</strong> for express, only on pieces that are already made.</li>
           <li><strong>Free</strong> studio pickup in Indiranagar, Thursday to Saturday.</li>
-          <li><strong>₹40</strong> handling if you choose cash on delivery.</li>
+          <li><strong>৳40</strong> handling if you choose cash on delivery.</li>
         </ul>
 
         <h2>How long it takes</h2>

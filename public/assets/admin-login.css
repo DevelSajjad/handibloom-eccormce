@@ -1,0 +1,179 @@
+/* ==========================================================================
+   HandiBloom — Admin sign-in
+   ========================================================================== */
+
+.login-body { min-height: 100vh; }
+
+.login-shell {
+  min-height: 100vh;
+  display: grid;
+  grid-template-columns: 1.05fr 1fr;
+}
+
+/* ---------- Brand panel -------------------------------------------------- */
+
+.login-brand {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  padding: clamp(28px, 4vw, 56px);
+  color: #FFF8F1;
+  background:
+    radial-gradient(90% 80% at 100% 0%, rgba(255, 214, 196, 0.42), transparent 55%),
+    radial-gradient(80% 90% at 0% 100%, rgba(120, 60, 46, 0.38), transparent 58%),
+    linear-gradient(150deg, #D68B73 0%, #C4705B 48%, #A85C49 100%);
+}
+
+.login-brand::before {
+  content: "";
+  position: absolute;
+  right: -90px;
+  bottom: -110px;
+  width: min(520px, 60vw);
+  height: min(520px, 60vw);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='400' viewBox='0 0 200 200'%3E%3Cg transform='translate(100 100)' fill='none' stroke='%23FFF8F1' stroke-width='1.2'%3E%3Ccircle r='14'/%3E%3Cellipse cx='0' cy='-52' rx='20' ry='44'/%3E%3Cellipse cx='0' cy='-52' rx='20' ry='44' transform='rotate(72)'/%3E%3Cellipse cx='0' cy='-52' rx='20' ry='44' transform='rotate(144)'/%3E%3Cellipse cx='0' cy='-52' rx='20' ry='44' transform='rotate(216)'/%3E%3Cellipse cx='0' cy='-52' rx='20' ry='44' transform='rotate(288)'/%3E%3C/g%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-size: contain;
+  opacity: 0.12;
+  pointer-events: none;
+}
+
+.login-brand > * { position: relative; z-index: 1; }
+
+.lb-top { display: flex; align-items: center; gap: 12px; }
+.lb-mark {
+  width: 44px;
+  height: 44px;
+  border-radius: 13px;
+  display: grid;
+  place-items: center;
+  color: #FFF8F1;
+  background: rgba(255, 255, 255, 0.16);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3);
+}
+.lb-top strong { display: block; font-size: 17px; font-weight: 700; letter-spacing: -0.01em; }
+.lb-top span { font-size: 9px; letter-spacing: 0.28em; text-transform: uppercase; opacity: 0.62; }
+
+.lb-mid { margin-block: auto; max-width: 460px; padding-block: 40px; }
+.lb-eyebrow { font-size: 11px; letter-spacing: 0.24em; text-transform: uppercase; opacity: 0.72; margin-bottom: 16px; }
+.lb-mid h1 {
+  font-size: clamp(30px, 3.5vw, 47px);
+  line-height: 1.07;
+  font-weight: 700;
+  letter-spacing: -0.035em;
+  margin: 0 0 18px;
+}
+.lb-mid p { font-size: 14px; line-height: 1.65; color: rgba(255, 248, 241, 0.84); margin: 0; max-width: 380px; }
+
+.lb-foot { display: flex; gap: 34px; padding-top: 26px; border-top: 1px solid rgba(255, 255, 255, 0.22); }
+.lb-foot b { display: block; font-size: 22px; font-weight: 700; letter-spacing: -0.02em; }
+.lb-foot span { font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.1em; opacity: 0.65; }
+
+/* ---------- Form panel --------------------------------------------------- */
+
+.login-panel {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 40px 28px;
+  background: var(--cream);
+}
+.login-card { width: 100%; max-width: 392px; }
+
+.lc-mobile-mark { display: none; align-items: center; gap: 10px; margin-bottom: 26px; }
+.lc-mobile-mark .mm {
+  width: 38px;
+  height: 38px;
+  border-radius: 11px;
+  display: grid;
+  place-items: center;
+  color: #FFF7F0;
+  background: linear-gradient(145deg, #D89A85, #C4705B 55%, #A85C49);
+}
+.lc-mobile-mark b { font-size: 15px; font-weight: 700; }
+
+.lc-head h2 { font-size: 30px; font-weight: 700; letter-spacing: -0.03em; margin: 0 0 6px; }
+.lc-head p { font-size: 13px; color: var(--muted); margin: 0; }
+
+.login-error {
+  margin-top: 18px;
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--rose);
+  background: #FBECEA;
+  border: 1px solid #F2D3CF;
+  border-radius: 10px;
+  padding: 10px 12px;
+}
+
+.login-form { display: flex; flex-direction: column; gap: 16px; margin-top: 24px; }
+.lf { display: flex; flex-direction: column; gap: 7px; }
+.lf > span { font-size: 11.5px; font-weight: 600; color: var(--ink-3); }
+.lf input {
+  height: 48px;
+  border-radius: 11px;
+  border: 1px solid var(--line-2);
+  background: #fff;
+  padding: 0 14px;
+  font-size: 13.5px;
+  font-family: inherit;
+  color: var(--ink);
+  transition: border-color 0.16s ease, box-shadow 0.16s ease;
+}
+.lf input::placeholder { color: var(--muted-2); }
+.lf input:focus { outline: none; border-color: var(--clay); box-shadow: 0 0 0 3px rgba(203, 145, 130, 0.14); }
+
+.lf-row { display: flex; align-items: center; justify-content: space-between; }
+.remember { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--ink-3); cursor: pointer; }
+.remember input { width: 15px; height: 15px; accent-color: var(--terra); }
+.muted-link { font-size: 12px; color: var(--muted-2); }
+
+.login-submit {
+  height: 48px;
+  border: 0;
+  border-radius: 11px;
+  color: #FFF7F1;
+  background: linear-gradient(135deg, #CE7C66 0%, #BA6350 55%, #A85C49 100%);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  cursor: pointer;
+  box-shadow: 0 16px 28px -16px rgba(168, 92, 73, 0.8), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+  transition: transform 0.18s var(--ease), box-shadow 0.25s ease;
+}
+.login-submit:hover { transform: translateY(-1px); box-shadow: 0 20px 34px -18px rgba(168, 92, 73, 0.9); }
+
+.login-hint {
+  margin-top: 20px;
+  padding: 12px 14px;
+  border-radius: 11px;
+  background: #FDF7EF;
+  border: 1px dashed var(--line-2);
+  font-size: 11.5px;
+  color: var(--muted);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.login-hint strong { color: var(--ink-3); font-weight: 600; font-size: 11px; letter-spacing: 0.02em; }
+.login-hint span { font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace; }
+
+.back-store { display: inline-block; margin-top: 22px; font-size: 12px; color: var(--muted); }
+.back-store:hover { color: var(--terra); }
+
+@media (max-width: 960px) {
+  .login-shell { grid-template-columns: 1fr; }
+  .login-brand { display: none; }
+  .login-panel { min-height: 100vh; }
+  .lc-mobile-mark { display: flex; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * { transition-duration: 0.001ms !important; }
+}

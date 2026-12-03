@@ -5,11 +5,11 @@ use App\Support\Wishlist;
 
 if (! function_exists('money')) {
     /**
-     * Format an integer rupee amount the way the storefront does: ₹1,234.
+     * Format an integer taka amount the way the storefront does: ৳1,234.
      */
     function money(int|float|null $amount): string
     {
-        return "\u{20B9}".number_format((int) $amount);
+        return "\u{09F3}".number_format((int) $amount);
     }
 }
 

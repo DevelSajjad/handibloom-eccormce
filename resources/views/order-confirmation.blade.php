@@ -69,7 +69,7 @@
             @endif
             <div><span>Delivery</span><span>{!! $order->delivery ? money($order->delivery) : '<span class="is-free">Free</span>' !!}</span></div>
             @if ($order->cod_fee)
-              <div><span>COD handling</span><span>₹40</span></div>
+              <div><span>COD handling</span><span>৳40</span></div>
             @endif
             <div class="is-total"><span>Total</span><span>{{ money($order->total) }}</span></div>
           </div>

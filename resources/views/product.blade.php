@@ -65,7 +65,7 @@
             <span class="pdp-save">Save {{ $product->save_percent }}%</span>
           @endif
         </div>
-        <p class="pdp-shipnote">Made to order · ships in 5–7 days · free delivery over ₹999</p>
+        <p class="pdp-shipnote">Made to order · ships in 5–7 days · free delivery over ৳999</p>
 
         <p class="pdp-blurb">{{ $product->blurb }}</p>
 
@@ -100,7 +100,7 @@
               <span class="pdp-gift-title"><svg aria-hidden="true"><use href="#i-gift"/></svg> Gift wrap &amp; hand-written note</span>
               <span class="pdp-gift-note">Kraft box, tissue paper, ribbon</span>
             </span>
-            <span class="pdp-gift-price">+₹60</span>
+            <span class="pdp-gift-price">+৳60</span>
           </label>
 
           <div class="pdp-qty-row">
@@ -267,7 +267,7 @@
       qty: 1,
       gift: false
     };
-    function money(n) { return '\u20B9' + Number(n).toLocaleString('en-IN'); }
+    function money(n) { return '\u09F3' + Number(n).toLocaleString('en-IN'); }
 
     /* Gallery */
     function slideMarkup(i, art, tint) {
@@ -360,7 +360,7 @@
     $('#qty-dec').on('click', function () { if (state.qty > 1) { state.qty--; paintTotal(); } });
     $('#gift').on('change', function () {
       state.gift = this.checked; paintTotal();
-      if (state.gift) window.HBUI.toast('Gift wrap added · +₹60');
+      if (state.gift) window.HBUI.toast('Gift wrap added · +৳60');
     });
 
     /* Wishlist toggle (server via global data-wish handler) keeps is-on in sync through store.js */
@@ -378,7 +378,7 @@
       var from = new Date(); from.setDate(from.getDate() + 5);
       var to = new Date(); to.setDate(to.getDate() + 8);
       var opts = { day: 'numeric', month: 'short' };
-      $out.addClass('is-good').text('Arrives ' + from.toLocaleDateString('en-IN', opts) + ' – ' + to.toLocaleDateString('en-IN', opts) + ' to ' + pin + '. Free delivery over ₹999.');
+      $out.addClass('is-good').text('Arrives ' + from.toLocaleDateString('en-IN', opts) + ' – ' + to.toLocaleDateString('en-IN', opts) + ' to ' + pin + '. Free delivery over ৳999.');
     });
     $('#pin').on('input', function () { $(this).val(String($(this).val()).replace(/\D/g, '')); });
 
@@ -387,7 +387,7 @@
       { t: 'Description', body: '<p>' + P.blurb + '</p>' },
       { t: 'Materials & dimensions', body: '<dl class="spec-list">' + P.materials.map(function (m) { return '<div><dt>' + m[0] + '</dt><dd>' + m[1] + '</dd></div>'; }).join('') + '</dl>' },
       { t: 'Care', body: '<ul class="list-disc"><li>Keep away from perfume, hairspray and chlorine.</li><li>Wipe with a soft dry cloth; never soak in water.</li><li>Store flat so hooks and frames do not bend.</li><li>Keep out of direct sun — resin and dried botanicals fade slowly in daylight.</li></ul>' },
-      { t: 'Shipping & returns', body: '<p>Made to order, dispatched in 5–7 days. Free delivery over ₹999, otherwise ₹60 flat. We ship with Delhivery and India Post and email tracking the day it leaves.</p><p style="margin-top:10px">Unused pieces can be returned within 30 days. Hygiene rules apply to earrings once the seal is broken.</p>' }
+      { t: 'Shipping & returns', body: '<p>Made to order, dispatched in 5–7 days. Free delivery over ৳999, otherwise ৳60 flat. We ship with Delhivery and India Post and email tracking the day it leaves.</p><p style="margin-top:10px">Unused pieces can be returned within 30 days. Hygiene rules apply to earrings once the seal is broken.</p>' }
     ];
     $('#acc-list').html(ACC.map(function (a, i) {
       return '<div class="acc-item' + (i === 0 ? ' is-open' : '') + '">'

@@ -21,7 +21,7 @@
   }
 
   function money(n) {
-    return '\u20B9' + Number(n).toLocaleString('en-IN');
+    return '\u09F3' + Number(n).toLocaleString('en-IN');
   }
 
   var Store = {
@@ -261,7 +261,7 @@
         + '</div></div>'
       );
       $('.js-cart-foot').html(
-        '<p style="text-align:center;font-size:11px;color:var(--muted)">Free delivery over ₹999.</p>'
+        '<p style="text-align:center;font-size:11px;color:var(--muted)">Free delivery over ৳999.</p>'
       );
       return;
     }
