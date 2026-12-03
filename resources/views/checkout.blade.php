@@ -35,12 +35,16 @@
         <section class="form-section">
           <div class="form-section-title">
             <h2>Contact</h2>
-            <a href="{{ route('account') }}">Have an account?</a>
+            @guest
+              <a href="{{ route('login') }}">Have an account?</a>
+            @else
+              <a href="{{ route('account') }}">Your account</a>
+            @endguest
           </div>
           <div class="form-grid two">
             <div class="span-2">
               <label for="email" class="field-label">Email</label>
-              <input id="email" name="email" type="email" class="field" autocomplete="email" placeholder="you@example.com" value="{{ old('email') }}" required />
+              <input id="email" name="email" type="email" class="field" autocomplete="email" placeholder="you@example.com" value="{{ old('email', auth()->user()->email ?? '') }}" required />
               @error('email')<p class="field-error">{{ $message }}</p>@enderror
             </div>
             <div class="span-2">
@@ -56,7 +60,7 @@
           <div class="form-grid two">
             <div class="span-2">
               <label for="name" class="field-label">Full name</label>
-              <input id="name" name="name" class="field" autocomplete="name" placeholder="First and last name" value="{{ old('name') }}" required />
+              <input id="name" name="name" class="field" autocomplete="name" placeholder="First and last name" value="{{ old('name', auth()->user()->name ?? '') }}" required />
               @error('name')<p class="field-error">{{ $message }}</p>@enderror
             </div>
             <div class="span-2">

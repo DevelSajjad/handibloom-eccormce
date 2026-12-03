@@ -155,8 +155,13 @@ class PageController extends Controller
 
     public function account()
     {
+        $user = auth()->user();
+
         return view('account', [
-            'orders' => \App\Models\Order::with('items')->latest('id')->get(),
+            'orders' => \App\Models\Order::with('items')
+                ->where('email', $user->email)
+                ->latest('id')
+                ->get(),
             'wishlistProducts' => wishlist()->products(),
         ]);
     }

@@ -25,7 +25,7 @@
     <div style="margin-inline-start:auto;display:flex;align-items:center;gap:6px" class="header-actions">
       <button type="button" data-search-open style="display:grid;place-items:center;height:40px;width:40px;border-radius:999px;color:rgba(34,48,43,.8);transition:background .2s,color .2s" aria-label="Search the shop" class="hb-icon">
         <svg style="height:19px;width:19px" aria-hidden="true"><use href="#i-search"/></svg></button>
-      <a href="{{ route('account') }}" style="display:none;place-items:center;height:40px;width:40px;border-radius:999px;color:rgba(34,48,43,.8);transition:background .2s,color .2s" aria-label="Your account" class="hb-icon account-icon">
+      <a href="{{ auth()->check() ? route('account') : route('login') }}" style="display:none;place-items:center;height:40px;width:40px;border-radius:999px;color:rgba(34,48,43,.8);transition:background .2s,color .2s" aria-label="{{ auth()->check() ? 'Your account' : 'Sign in' }}" class="hb-icon account-icon">
         <svg style="height:19px;width:19px" aria-hidden="true"><use href="#i-user"/></svg></a>
       <a href="{{ route('wishlist') }}" data-wish-label style="position:relative;display:grid;place-items:center;height:40px;width:40px;border-radius:999px;color:rgba(34,48,43,.8);transition:background .2s,color .2s" aria-label="Wishlist" class="hb-icon">
         <svg style="height:19px;width:19px" aria-hidden="true"><use href="#i-heart"/></svg>
@@ -42,7 +42,16 @@
       @foreach ($nav as $item)
         <a href="{{ route($item['route']) }}" style="border-bottom:1px solid rgba(237,230,220,.7);padding:13px 0">{{ $item['label'] }}</a>
       @endforeach
-      <a href="{{ route('account') }}" style="border-bottom:1px solid rgba(237,230,220,.7);padding:13px 0">Account</a>
+      @auth
+        <a href="{{ route('account') }}" style="border-bottom:1px solid rgba(237,230,220,.7);padding:13px 0">Account</a>
+        <form method="POST" action="{{ route('logout') }}" style="border-bottom:1px solid rgba(237,230,220,.7)">
+          @csrf
+          <button type="submit" style="width:100%;padding:13px 0;text-align:start;font-size:13px;background:none;border:0;color:inherit;cursor:pointer">Sign out</button>
+        </form>
+      @else
+        <a href="{{ route('login') }}" style="border-bottom:1px solid rgba(237,230,220,.7);padding:13px 0">Sign in</a>
+        <a href="{{ route('register') }}" style="border-bottom:1px solid rgba(237,230,220,.7);padding:13px 0">Create an account</a>
+      @endauth
       <a href="{{ route('wishlist') }}" style="border-bottom:1px solid rgba(237,230,220,.7);padding:13px 0">Wishlist</a>
       <a href="{{ route('track') }}" style="padding:13px 0">Track an order</a>
     </nav>

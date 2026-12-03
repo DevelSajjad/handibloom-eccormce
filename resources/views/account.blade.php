@@ -13,10 +13,16 @@
       <a href="{{ route('home') }}">Home</a><span aria-hidden="true">/</span><span aria-current="page">Account</span>
     </nav>
 
-    <header class="page-head">
-      <p class="eyebrow">Signed in as a guest</p>
-      <h1 class="h-display" style="margin-top:10px">Hello, friend</h1>
-      <p class="page-lede">This demo has no login. Everything below comes from your current session.</p>
+    <header class="page-head" style="display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:16px">
+      <div>
+        <p class="eyebrow">Signed in</p>
+        <h1 class="h-display" style="margin-top:10px">Hello, {{ \Illuminate\Support\Str::before(auth()->user()->name, ' ') }}</h1>
+        <p class="page-lede">{{ auth()->user()->email }}. Orders placed with this email show up here.</p>
+      </div>
+      <form method="POST" action="{{ route('logout') }}">
+        @csrf
+        <button type="submit" class="btn btn-soft btn-sm">Sign out</button>
+      </form>
     </header>
 
     <div class="account-layout">
@@ -32,7 +38,7 @@
             <h2>Your orders</h2>
             <a href="{{ route('track') }}" class="link-arrow">Track an order <svg style="height:14px;width:14px" aria-hidden="true"><use href="#i-arrow"/></svg></a>
           </div>
-          <p class="page-lede">Orders placed in this session. The timeline moves as days pass.</p>
+          <p class="page-lede">Orders placed with {{ auth()->user()->email }}. The timeline moves as days pass.</p>
 
           @if ($orders->count())
             @foreach ($orders as $order)
