@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Admin\AuthController as AdminAuthController;
+use App\Http\Controllers\Admin\SliderController;
 use App\Http\Controllers\Admin\Settings\RoleController;
 use App\Http\Controllers\Admin\Settings\UserController;
 use App\Http\Controllers\AuthController;
@@ -30,6 +31,14 @@ Route::prefix('admin')->name('admin.')->group(function () {
 
     Route::middleware(EnsureAdmin::class)->group(function () {
         Route::view('/', 'admin.dashboard')->name('dashboard');
+
+        /* Hero slider */
+        Route::get('sliders', [SliderController::class, 'index'])->name('sliders');
+        Route::get('sliders/data', [SliderController::class, 'data'])->name('sliders.data');
+        Route::get('sliders/{slider}/edit', [SliderController::class, 'edit'])->name('sliders.edit');
+        Route::post('sliders', [SliderController::class, 'store'])->name('sliders.store');
+        Route::put('sliders/{slider}', [SliderController::class, 'update'])->name('sliders.update');
+        Route::delete('sliders/{slider}', [SliderController::class, 'destroy'])->name('sliders.destroy');
 
         Route::prefix('settings')->name('settings.')->group(function () {
             /* Users */

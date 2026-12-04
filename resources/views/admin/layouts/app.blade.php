@@ -8,6 +8,7 @@
     ],
     'Studio' => [
       ['label' => 'Collections', 'icon' => 'layers', 'route' => null, 'badge' => null],
+      ['label' => 'Slider', 'icon' => 'image', 'route' => 'admin.sliders', 'badge' => null],
       ['label' => 'Makers', 'icon' => 'palette', 'route' => null, 'badge' => null],
       ['label' => 'Reviews', 'icon' => 'star', 'route' => null, 'badge' => '3'],
     ],
@@ -91,6 +92,9 @@
                     @break
                   @case('shield')
                     <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/><path d="m9 12 2 2 4-4"/>
+                    @break
+                  @case('image')
+                    <rect x="3" y="3" width="18" height="18" rx="2.5"/><circle cx="8.5" cy="8.5" r="1.6"/><path d="m21 15.5-5-5L5 21"/>
                     @break
                 @endswitch
               </svg>

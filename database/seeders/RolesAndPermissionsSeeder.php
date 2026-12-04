@@ -19,6 +19,7 @@ class RolesAndPermissionsSeeder extends Seeder
         'orders.view', 'orders.update', 'orders.delete',
         'products.view', 'products.create', 'products.update', 'products.delete',
         'customers.view', 'customers.update',
+        'sliders.view', 'sliders.create', 'sliders.update', 'sliders.delete',
         'users.view', 'users.create', 'users.update', 'users.delete',
         'roles.view', 'roles.create', 'roles.update', 'roles.delete',
         'settings.view', 'settings.update',
@@ -40,12 +41,13 @@ class RolesAndPermissionsSeeder extends Seeder
             'dashboard.view', 'orders.view', 'orders.update', 'orders.delete',
             'products.view', 'products.create', 'products.update', 'products.delete',
             'customers.view', 'customers.update', 'users.view',
+            'sliders.view', 'sliders.create', 'sliders.update', 'sliders.delete',
         ]);
 
         $editor = Role::firstOrCreate(['name' => 'Content Editor', 'guard_name' => 'web']);
         $editor->syncPermissions([
             'dashboard.view', 'products.view', 'products.create', 'products.update',
-            'orders.view', 'settings.view',
+            'orders.view', 'settings.view', 'sliders.view', 'sliders.create', 'sliders.update',
         ]);
 
         $support = Role::firstOrCreate(['name' => 'Support Agent', 'guard_name' => 'web']);
