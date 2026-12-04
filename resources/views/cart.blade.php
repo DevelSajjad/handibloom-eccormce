@@ -35,7 +35,7 @@
               <div>
                 <p class="cart-name"><a href="{{ route('product.show', $product) }}">{{ $product->name }}</a></p>
                 <p class="cart-variant">{{ $item['variant'] }}</p>
-                @if ($item['gift'])<p class="cart-gift">Gift wrap &amp; note · +₹60</p>@endif
+                @if ($item['gift'])<p class="cart-gift">Gift wrap &amp; note · +৳60</p>@endif
                 <p class="cart-unit">{{ money($product->price) }} each</p>
               </div>
               <div class="cart-qty">

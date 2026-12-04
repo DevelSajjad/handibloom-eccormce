@@ -5,6 +5,7 @@
 
 @push('styles')
   <link rel="stylesheet" href="{{ asset('assets/auth.css') }}" />
+  <link rel="stylesheet" href="{{ asset('assets/lockout.css') }}" />
 @endpush
 
 @section('content')
@@ -28,7 +29,9 @@
       <form class="auth-form" method="POST" action="{{ route('login') }}" novalidate>
         @csrf
 
-        @if ($errors->any())
+        @if (session('lockout'))
+          @include('partials.lockout')
+        @elseif ($errors->any())
           <div class="form-alert" role="alert">
             <svg aria-hidden="true"><use href="#i-shield"/></svg>
             <span>Check your email and password, then try again.</span>
@@ -39,7 +42,9 @@
           <div class="auth-field">
             <label for="email" class="field-label">Email</label>
             <input id="email" name="email" type="email" class="field" autocomplete="email" placeholder="you@example.com" value="{{ old('email') }}" required autofocus />
-            @error('email')<p class="field-error">{{ $message }}</p>@enderror
+            @unless (session('lockout'))
+              @error('email')<p class="field-error">{{ $message }}</p>@enderror
+            @endunless
           </div>
           <div class="auth-field">
             <label for="password" class="field-label">Password</label>
@@ -70,4 +75,5 @@
 
 @push('scripts')
   @include('auth.partials.script')
+  <script src="{{ asset('assets/lockout.js') }}"></script>
 @endpush

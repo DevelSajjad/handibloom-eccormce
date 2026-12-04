@@ -1,6 +1,11 @@
 <?php
 
+use App\Http\Controllers\Admin\AuthController as AdminAuthController;
+use App\Http\Controllers\Admin\SliderController;
+use App\Http\Controllers\Admin\Settings\RoleController;
+use App\Http\Controllers\Admin\Settings\UserController;
 use App\Http\Controllers\AuthController;
+use App\Http\Middleware\EnsureAdmin;
 use App\Http\Controllers\CartController;
 use App\Http\Controllers\CheckoutController;
 use App\Http\Controllers\HomeController;
@@ -14,6 +19,49 @@ use Illuminate\Support\Facades\Route;
 
 /*
 |--------------------------------------------------------------------------
+| Admin console
+|--------------------------------------------------------------------------
+*/
+
+Route::prefix('admin')->name('admin.')->group(function () {
+    /* Admin authentication */
+    Route::get('login', [AdminAuthController::class, 'showLogin'])->name('login');
+    Route::post('login', [AdminAuthController::class, 'login'])->name('login.attempt');
+    Route::post('logout', [AdminAuthController::class, 'logout'])->name('logout')->middleware('auth');
+
+    Route::middleware(EnsureAdmin::class)->group(function () {
+        Route::view('/', 'admin.dashboard')->name('dashboard');
+
+        /* Hero slider */
+        Route::get('sliders', [SliderController::class, 'index'])->name('sliders');
+        Route::get('sliders/data', [SliderController::class, 'data'])->name('sliders.data');
+        Route::get('sliders/{slider}/edit', [SliderController::class, 'edit'])->name('sliders.edit');
+        Route::post('sliders', [SliderController::class, 'store'])->name('sliders.store');
+        Route::put('sliders/{slider}', [SliderController::class, 'update'])->name('sliders.update');
+        Route::delete('sliders/{slider}', [SliderController::class, 'destroy'])->name('sliders.destroy');
+
+        Route::prefix('settings')->name('settings.')->group(function () {
+            /* Users */
+            Route::get('users', [UserController::class, 'index'])->name('users');
+            Route::get('users/data', [UserController::class, 'data'])->name('users.data');
+            Route::get('users/{user}/edit', [UserController::class, 'edit'])->name('users.edit');
+            Route::post('users', [UserController::class, 'store'])->name('users.store');
+            Route::put('users/{user}', [UserController::class, 'update'])->name('users.update');
+            Route::delete('users/{user}', [UserController::class, 'destroy'])->name('users.destroy');
+
+            /* Roles & permissions */
+            Route::get('roles', [RoleController::class, 'index'])->name('roles');
+            Route::get('roles/data', [RoleController::class, 'data'])->name('roles.data');
+            Route::get('roles/{role}/edit', [RoleController::class, 'edit'])->name('roles.edit');
+            Route::post('roles', [RoleController::class, 'store'])->name('roles.store');
+            Route::put('roles/{role}', [RoleController::class, 'update'])->name('roles.update');
+            Route::delete('roles/{role}', [RoleController::class, 'destroy'])->name('roles.destroy');
+        });
+    });
+});
+
+/*
+|--------------------------------------------------------------------------
 | Storefront routes
 |--------------------------------------------------------------------------
 */
@@ -24,6 +72,7 @@ Route::get('/shop', [ShopController::class, 'index'])->name('shop');
 Route::get('/collections', [PageController::class, 'collections'])->name('collections');
 
 Route::get('/product/{product}', [ProductController::class, 'show'])->name('product.show');
+Route::post('/product/{product}/reviews', [ProductController::class, 'storeReview'])->name('product.reviews.store')->middleware('throttle:12,1');
 
 Route::get('/search', SearchController::class)->name('search');
 
@@ -63,7 +112,7 @@ Route::get('/terms', [PageController::class, 'terms'])->name('terms');
 /* Account */
 Route::middleware('guest')->group(function () {
     Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
-    Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:10,1');
+    Route::post('/login', [AuthController::class, 'login']);
     Route::get('/register', [AuthController::class, 'showRegister'])->name('register');
     Route::post('/register', [AuthController::class, 'register'])->middleware('throttle:10,1');
 });

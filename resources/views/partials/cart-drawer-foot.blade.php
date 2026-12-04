@@ -1,5 +1,5 @@
 @if (empty($cartLines))
-  <p style="text-align:center;font-size:11px;color:var(--muted)">Free delivery over ₹999.</p>
+  <p style="text-align:center;font-size:11px;color:var(--muted)">Free delivery over ৳999.</p>
 @else
   @php
     $prog = $cartFreePct;

@@ -49,7 +49,7 @@
         <div class="aside-block">
           <p class="aside-title">Price</p>
           <ul class="price-list">
-            @foreach (['all' => 'Any price', 'under400' => 'Under ₹400', '400to600' => '₹400 – ₹600', 'over600' => 'Over ₹600'] as $val => $label)
+            @foreach (['all' => 'Any price', 'under400' => 'Under ৳400', '400to600' => '৳400 – ৳600', 'over600' => 'Over ৳600'] as $val => $label)
               <li><a href="{{ $qs(['price' => $val]) }}" class="price-opt" aria-pressed="{{ $filters['price'] === $val ? 'true' : 'false' }}">{{ $label }}</a></li>
             @endforeach
           </ul>
@@ -72,7 +72,7 @@
         <div class="aside-block">
           <p class="aside-title">Good to know</p>
           <ul class="aside-notes">
-            <li><svg aria-hidden="true"><use href="#i-truck"/></svg>Free delivery over ₹999</li>
+            <li><svg aria-hidden="true"><use href="#i-truck"/></svg>Free delivery over ৳999</li>
             <li><svg aria-hidden="true"><use href="#i-return"/></svg>30-day returns</li>
             <li><svg aria-hidden="true"><use href="#i-leaf"/></svg>Made to order in 5–7 days</li>
           </ul>

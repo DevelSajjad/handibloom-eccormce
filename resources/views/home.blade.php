@@ -11,32 +11,31 @@
     <div class="wrap hb-hero-grid">
       <div style="max-width:560px">
         <div id="hero-copy" class="slide-copy">
-          <p class="eyebrow" id="hero-kicker">Handmade with love</p>
           <h1 id="hero-title" class="hb-hero-title">
             <span style="display:block">Unique Handmade</span>
             <span style="display:block">Creations</span>
             <span class="accent" id="hero-accent" style="display:block;font-weight:400;color:var(--terra)">for a Brighter You</span>
           </h1>
-          <p id="hero-desc" class="hb-hero-desc">Explore handmade jewelry, home décor, candles and more — each piece crafted with love and inspired by nature.</p>
         </div>
-        <a href="{{ route('shop') }}" class="btn btn-terra" style="margin-top:26px">
-          Shop Now
+        <a href="{{ $heroSlides[0]['link'] ?? route('shop') }}" id="hero-cta" class="btn btn-terra" style="margin-top:26px">
+          <span id="hero-cta-label">{{ $heroSlides[0]['link_label'] ?? 'Shop Now' }}</span>
           <svg style="height:16px;width:16px" aria-hidden="true"><use href="#i-arrow"/></svg>
         </a>
         <div class="hero-dots-mobile" style="margin-top:30px;display:flex;align-items:center;gap:6px">
-          @for ($i = 0; $i < 4; $i++)
+          @foreach ($heroSlides as $i => $slide)
             <button type="button" class="hero-dot" data-slide="{{ $i }}" aria-label="Slide {{ $i + 1 }}" @if ($i === 0) aria-current="true" @endif></button>
-          @endfor
+          @endforeach
         </div>
       </div>
 
       <div class="hb-hero-art">
         <div class="hero-book" aria-hidden="true">
+          <img id="hero-frame-image" class="hero-book-photo" alt="" hidden />
           <span class="hero-book-inner"></span>
           <span class="hero-book-spine"></span>
           <span class="hero-book-shadow"></span>
         </div>
-        <svg class="hero-piece" viewBox="0 0 240 268" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+        <svg class="hero-piece" id="hero-piece" viewBox="0 0 240 268" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
           <use id="hero-art" href="#art-earrings" />
         </svg>
         <svg class="hero-sprig" viewBox="0 0 200 140" aria-hidden="true">
@@ -52,9 +51,9 @@
     </div>
 
     <div class="hero-dots" aria-label="Slides">
-      @for ($i = 0; $i < 4; $i++)
+      @foreach ($heroSlides as $i => $slide)
         <button type="button" class="hero-dot" data-slide="{{ $i }}" aria-label="Slide {{ $i + 1 }}" @if ($i === 0) aria-current="true" @endif></button>
-      @endfor
+      @endforeach
     </div>
   </section>
 
@@ -126,22 +125,6 @@
     </div>
     <ul class="ig-grid" id="ig-grid"></ul>
   </section>
-
-  <section class="wrap reveal" style="padding-top:56px">
-    <div class="newsletter">
-      <div style="max-width:440px">
-        <p class="eyebrow">The studio letter</p>
-        <h2 class="h-section" style="margin-top:10px">One email a month. New pieces, first.</h2>
-        <p style="margin-top:8px;font-size:12.5px;line-height:1.75;color:var(--muted)">Batch notes, restock dates and the occasional imperfect sample sale. No noise.</p>
-      </div>
-      <form id="newsletter" class="newsletter-form" novalidate>
-        <label for="nl-email" class="sr-only-label">Email address</label>
-        <input id="nl-email" name="email" type="email" class="field" placeholder="you@example.com" autocomplete="email" />
-        <button type="submit" class="btn btn-ink" style="height:46px">Subscribe</button>
-        <p id="nl-msg" class="field-error" hidden></p>
-      </form>
-    </div>
-  </section>
 @endsection
 
 @push('scripts')
@@ -209,10 +192,20 @@
         if (on) { $(this).attr('aria-current', 'true'); } else { $(this).removeAttr('aria-current'); }
       });
       $('#hero-art').attr('href', '#' + s.art);
+      var book = document.querySelector('.hero-book');
+      if (s.image) {
+        $('#hero-frame-image').attr('src', s.image).removeAttr('hidden');
+        $('#hero-piece').attr('hidden', 'hidden');
+        if (book) { book.className = 'hero-book has-photo frame-' + (s.frame || 'book'); }
+      } else {
+        $('#hero-frame-image').attr('hidden', 'hidden').removeAttr('src');
+        $('#hero-piece').removeAttr('hidden');
+        if (book) { book.className = 'hero-book'; }
+      }
+      if (s.link) { $('#hero-cta').attr('href', s.link); }
+      if (s.link_label) { $('#hero-cta-label').text(s.link_label); }
       var apply = function () {
-        $('#hero-kicker').text(s.kicker);
         $('#hero-title').html('<span style="display:block">' + s.title[0] + '</span><span style="display:block">' + s.title[1] + '</span><span style="display:block;font-weight:400;color:var(--terra)">' + s.accent + '</span>');
-        $('#hero-desc').text(s.desc);
         $('#hero-copy').removeClass('is-out');
       };
       if (!animate) { apply(); return; }
@@ -229,21 +222,6 @@
     });
     paint(0, false);
     autoplay();
-
-    /* Newsletter */
-    $('#newsletter').on('submit', function (e) {
-      e.preventDefault();
-      var val = String($('#nl-email').val() || '').trim();
-      var $msg = $('#nl-msg');
-      if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(val)) {
-        $('#nl-email').attr('aria-invalid', 'true');
-        $msg.text('That email does not look complete yet.').prop('hidden', false);
-        return;
-      }
-      $('#nl-email').removeAttr('aria-invalid').val('');
-      $msg.prop('hidden', true);
-      window.HBUI.toast('You are on the list. One letter a month.');
-    });
   });
 </script>
 @endpush

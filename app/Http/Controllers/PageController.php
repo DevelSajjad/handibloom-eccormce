@@ -34,7 +34,7 @@ class PageController extends Controller
             ],
             [
                 'title' => 'Small Gifts',
-                'note' => 'Under ₹500, ready to give. Keychains, bookmarks and the pieces people actually use.',
+                'note' => 'Under ৳500, ready to give. Keychains, bookmarks and the pieces people actually use.',
                 'art' => 'art-bookmark', 'bg' => '#FBF3E7',
                 'match' => fn ($p) => $p->price < 500,
             ],
@@ -71,7 +71,7 @@ class PageController extends Controller
 
         $faq = [
             ['q' => 'Where is my order?', 'a' => 'Every order has a tracking page. Enter your order number on the Track page and you will see exactly which stage it is at. If it has been more than nine days without movement, write to us and we will chase the courier the same day.'],
-            ['q' => 'Can you make something to order?', 'a' => 'Yes, for commissions over ₹2,500. Send a note with the colours, the occasion and a date you need it by. We usually need three weeks.'],
+            ['q' => 'Can you make something to order?', 'a' => 'Yes, for commissions over ৳2,500. Send a note with the colours, the occasion and a date you need it by. We usually need three weeks.'],
             ['q' => 'Do you ship outside India?', 'a' => 'Not yet. Customs paperwork and the drying times do not mix well. We are working on it for 2027.'],
         ];
 
@@ -111,7 +111,7 @@ class PageController extends Controller
                     ['q' => 'When will my order arrive?', 'a' => 'Five to seven working days to dispatch, then two to seven days in transit depending on where you are. Your tracking page moves as each stage completes.'],
                     ['q' => 'Can I change my address after ordering?', 'a' => 'Within two hours, yes — reply to your confirmation email. After that the parcel is usually packed; if it has not left yet we can still catch it.'],
                     ['q' => 'Can I cancel?', 'a' => 'Any time before dispatch, yes. Because pieces are made to order, we can only cancel before the batch starts, which is usually the same day.'],
-                    ['q' => 'Do you take commission work?', 'a' => 'For orders over ₹2,500, yes. Tell us the colours, the occasion and the date you need it. Allow three weeks.'],
+                    ['q' => 'Do you take commission work?', 'a' => 'For orders over ৳2,500, yes. Tell us the colours, the occasion and the date you need it. Allow three weeks.'],
                 ],
             ],
             [
