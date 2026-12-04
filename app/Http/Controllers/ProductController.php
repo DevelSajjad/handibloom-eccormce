@@ -3,6 +3,8 @@
 namespace App\Http\Controllers;
 
 use App\Models\Product;
+use App\Models\Review;
+use Illuminate\Http\Request;
 
 class ProductController extends Controller
 {
@@ -57,5 +59,55 @@ class ProductController extends Controller
         ])->values();
 
         return view('product', compact('product', 'related', 'set', 'reviewDist', 'reviewData'));
+    }
+
+    public function storeReview(Request $request, Product $product)
+    {
+        $data = $request->validate([
+            'name' => ['required', 'string', 'max:60'],
+            'stars' => ['required', 'integer', 'min:1', 'max:5'],
+            'title' => ['required', 'string', 'max:100'],
+            'body' => ['required', 'string', 'max:1200'],
+        ]);
+
+        $name = trim($data['name']);
+        $parts = preg_split('/\s+/', $name) ?: [];
+        $initials = strtoupper(mb_substr($parts[0] ?? 'A', 0, 1).mb_substr($parts[1] ?? '', 0, 1));
+
+        $review = Review::create([
+            'product_id' => $product->id,
+            'name' => $name,
+            'initials' => mb_substr($initials !== '' ? $initials : 'A', 0, 4),
+            'stars' => (int) $data['stars'],
+            'date_label' => 'Just now',
+            'verified' => false,
+            'photos' => false,
+            'title' => $data['title'],
+            'body' => $data['body'],
+            'helpful' => 0,
+        ]);
+
+        $oldCount = (int) $product->reviews_count;
+        $newCount = $oldCount + 1;
+        $product->rating = round((($product->rating * $oldCount) + $data['stars']) / $newCount, 1);
+        $product->reviews_count = $newCount;
+        $product->save();
+
+        return response()->json([
+            'message' => 'Thank you — your review is live.',
+            'review' => [
+                'name' => $review->name,
+                'initials' => $review->initials,
+                'stars' => $review->stars,
+                'date' => $review->date_label,
+                'verified' => false,
+                'photos' => false,
+                'title' => $review->title,
+                'body' => $review->body,
+                'helpful' => 0,
+            ],
+            'rating' => $product->rating,
+            'reviews_count' => $product->reviews_count,
+        ]);
     }
 }

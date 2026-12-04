@@ -72,6 +72,7 @@ Route::get('/shop', [ShopController::class, 'index'])->name('shop');
 Route::get('/collections', [PageController::class, 'collections'])->name('collections');
 
 Route::get('/product/{product}', [ProductController::class, 'show'])->name('product.show');
+Route::post('/product/{product}/reviews', [ProductController::class, 'storeReview'])->name('product.reviews.store')->middleware('throttle:12,1');
 
 Route::get('/search', SearchController::class)->name('search');
 

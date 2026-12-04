@@ -144,73 +144,63 @@
       </div>
     </div>
 
-    <section id="details" class="pdp-details">
-      <div>
-        <h2 class="h-section">The details</h2>
-        <div class="acc-list" id="acc-list"></div>
-      </div>
-      <aside class="pdp-side">
-        <div class="pdp-side-set">
-          <div class="side-set-media" style="background:{{ $product->tint }}"><svg viewBox="0 0 200 200" aria-hidden="true"><use href="#{{ $set['art'] }}"/></svg></div>
-          <div class="side-set-body">
-            <p class="eyebrow">Complete the set</p>
-            <h3>{{ $set['name'] }}</h3>
-            <p class="side-set-note">{{ $set['note'] }}</p>
-            <div class="side-set-row"><p><strong>{{ money($set['price']) }}</strong></p><span style="font-size:11px;color:var(--muted)">Pairing idea</span></div>
-          </div>
-        </div>
-        <div class="pdp-maker">
-          <span class="maker-avatar" aria-hidden="true">{{ $product->maker->initials }}</span>
-          <div style="min-width:0">
-            <p class="eyebrow">The maker</p>
-            <p class="side-maker-name">{{ $product->maker->name }}</p>
-            <p class="side-maker-note">{{ $product->maker->note }}</p>
-            <a href="{{ route('story') }}#makers" class="link-arrow" style="margin-top:10px;font-size:11px">See the studio <svg style="height:12px;width:12px" aria-hidden="true"><use href="#i-arrow"/></svg></a>
-          </div>
-        </div>
-        <ul class="pdp-side-stats">
-          <li><p class="side-stat-num">{{ number_format($product->rating, 1) }}</p><p class="side-stat-label">{{ $product->reviews_count }} ratings</p></li>
-          <li><p class="side-stat-num">{{ $product->sold }}</p><p class="side-stat-label">sold all time</p></li>
-        </ul>
-      </aside>
-    </section>
+    <div class="pdp-info">
+      <div class="pdp-main">
+        <section id="details" class="pdp-details">
+          <h2 class="h-section">The details</h2>
+          <div class="acc-list" id="acc-list"></div>
+        </section>
 
-    <section id="reviews" class="pdp-reviews">
-      <div class="pdp-reviews-head">
-        <h2 class="h-section">Reviews</h2>
+        <section class="pdp-people">
+          <p class="reviews-part-title">People reviews</p>
+          <div class="review-filters" role="group" aria-label="Filter reviews" id="review-filters">
+            <button type="button" class="chip" aria-pressed="true" data-review-filter="all">All reviews</button>
+            <button type="button" class="chip" aria-pressed="false" data-review-filter="5">5 stars</button>
+            <button type="button" class="chip" aria-pressed="false" data-review-filter="4">4 stars</button>
+            <button type="button" class="chip" aria-pressed="false" data-review-filter="photos">With photos</button>
+            <p class="review-count" id="review-count"></p>
+          </div>
+          <div id="review-list" class="review-list"></div>
+        </section>
+      </div>
+
+      <section id="reviews" class="pdp-reviews">
+      <div class="reviews-head">
+        <div>
+          <p class="eyebrow">Reviews</p>
+          <h2 class="reviews-title">Kept &amp; loved.</h2>
+          <p class="reviews-lede">Honest notes from people who live with this piece.</p>
+        </div>
         <button type="button" id="write-review" class="btn btn-ghost btn-sm">Write a review</button>
       </div>
-      <div class="review-summary">
-        <div>
-          <p class="review-big">{{ number_format($product->rating, 1) }}</p>
-          <div class="stars" aria-hidden="true">
-            @foreach ($product->stars() as $filled)
-              <svg class="{{ $filled ? '' : 'off' }}" viewBox="0 0 24 24"><use href="#i-star"/></svg>
-            @endforeach
+
+      <div class="reviews-part">
+        <p class="reviews-part-title">Product rating</p>
+        <div class="reviews-summary">
+          <div class="reviews-score">
+            <p class="review-big">{{ number_format($product->rating, 1) }}</p>
+            <div class="stars" aria-hidden="true">
+              @foreach ($product->stars() as $filled)
+                <svg class="{{ $filled ? '' : 'off' }}" viewBox="0 0 24 24"><use href="#i-star"/></svg>
+              @endforeach
+            </div>
+            <p class="review-basis">Based on {{ $product->reviews_count }} reviews</p>
+            <p class="review-again"><svg aria-hidden="true"><use href="#i-check"/></svg> 96% would buy again</p>
           </div>
-          <p class="review-basis">Based on {{ $product->reviews_count }} reviews</p>
-          <p class="review-again"><svg aria-hidden="true"><use href="#i-check"/></svg> 96% would buy again</p>
+          <ul class="review-bars" id="review-bars">
+            @php $totalDist = array_sum(array_column($reviewDist, 1)); @endphp
+            @foreach ($reviewDist as [$star, $count])
+              <li>
+                <span class="review-bar-label">{{ $star }} ★</span>
+                <span class="review-bar-track"><span class="bar-fill" data-width="{{ $totalDist ? round($count / $totalDist * 100) : 0 }}%"></span></span>
+                <span class="review-bar-count">{{ $count }}</span>
+              </li>
+            @endforeach
+          </ul>
         </div>
-        <ul class="review-bars" id="review-bars">
-          @php $totalDist = array_sum(array_column($reviewDist, 1)); @endphp
-          @foreach ($reviewDist as [$star, $count])
-            <li>
-              <span class="review-bar-label">{{ $star }} ★</span>
-              <span class="review-bar-track"><span class="bar-fill" data-width="{{ $totalDist ? round($count / $totalDist * 100) : 0 }}%"></span></span>
-              <span class="review-bar-count">{{ $count }}</span>
-            </li>
-          @endforeach
-        </ul>
       </div>
-      <div class="review-filters" role="group" aria-label="Filter reviews" id="review-filters">
-        <button type="button" class="chip" aria-pressed="true" data-review-filter="all">All reviews</button>
-        <button type="button" class="chip" aria-pressed="false" data-review-filter="5">5 stars</button>
-        <button type="button" class="chip" aria-pressed="false" data-review-filter="4">4 stars</button>
-        <button type="button" class="chip" aria-pressed="false" data-review-filter="photos">With photos</button>
-        <p class="review-count" id="review-count"></p>
-      </div>
-      <div id="review-list" class="review-list"></div>
     </section>
+    </div>
 
     <section class="pdp-related">
       <div class="pdp-related-head">
@@ -235,6 +225,50 @@
         <svg style="height:14px;width:14px" aria-hidden="true"><use href="#i-cart"/></svg>
         Add to cart
       </button>
+    </div>
+  </div>
+
+  <div class="review-modal" id="review-modal" aria-hidden="true">
+    <div class="review-modal-card" role="dialog" aria-modal="true" aria-labelledby="review-modal-title">
+      <div class="review-modal-head">
+        <div>
+          <p class="eyebrow">Your words</p>
+          <h3 id="review-modal-title">Write a review</h3>
+        </div>
+        <button type="button" class="review-modal-x" data-close-review aria-label="Close">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <form id="review-form" method="POST" action="{{ route('product.reviews.store', $product) }}">
+        @csrf
+        <div class="review-modal-body">
+          <div class="review-form-error" id="review-form-error" role="alert"></div>
+          <label class="rf"><span>Your name</span>
+            <input type="text" name="name" id="rf-name" value="{{ auth()->user()->name ?? '' }}" maxlength="60" required />
+          </label>
+          <div class="rf-rating">
+            <span>Your rating</span>
+            <div class="star-input" role="radiogroup" aria-label="Rating">
+              @for ($i = 1; $i <= 5; $i++)
+                <button type="button" class="star-btn" data-star="{{ $i }}" role="radio" aria-checked="{{ $i === 5 ? 'true' : 'false' }}" aria-label="{{ $i }} star{{ $i > 1 ? 's' : '' }}">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-star"/></svg>
+                </button>
+              @endfor
+            </div>
+            <input type="hidden" name="stars" id="rf-stars" value="5" />
+          </div>
+          <label class="rf"><span>Title</span>
+            <input type="text" name="title" id="rf-title" maxlength="100" placeholder="Sum it up in a few words" required />
+          </label>
+          <label class="rf"><span>Review</span>
+            <textarea name="body" id="rf-body" rows="4" maxlength="1200" placeholder="What did you love? How does it feel?" required></textarea>
+          </label>
+        </div>
+        <div class="review-modal-foot">
+          <button type="button" class="btn btn-ghost btn-sm" data-close-review>Cancel</button>
+          <button type="submit" class="btn btn-ink btn-sm" id="review-submit">Publish review</button>
+        </div>
+      </form>
     </div>
   </div>
 @endsection
@@ -384,10 +418,7 @@
 
     /* Accordions */
     var ACC = [
-      { t: 'Description', body: '<p>' + P.blurb + '</p>' },
-      { t: 'Materials & dimensions', body: '<dl class="spec-list">' + P.materials.map(function (m) { return '<div><dt>' + m[0] + '</dt><dd>' + m[1] + '</dd></div>'; }).join('') + '</dl>' },
-      { t: 'Care', body: '<ul class="list-disc"><li>Keep away from perfume, hairspray and chlorine.</li><li>Wipe with a soft dry cloth; never soak in water.</li><li>Store flat so hooks and frames do not bend.</li><li>Keep out of direct sun — resin and dried botanicals fade slowly in daylight.</li></ul>' },
-      { t: 'Shipping & returns', body: '<p>Made to order, dispatched in 5–7 days. Free delivery over ৳999, otherwise ৳60 flat. We ship with Delhivery and India Post and email tracking the day it leaves.</p><p style="margin-top:10px">Unused pieces can be returned within 30 days. Hygiene rules apply to earrings once the seal is broken.</p>' }
+      { t: 'Description', body: '<p>' + P.blurb + '</p>' }
     ];
     $('#acc-list').html(ACC.map(function (a, i) {
       return '<div class="acc-item' + (i === 0 ? ' is-open' : '') + '">'
@@ -450,7 +481,49 @@
       $b.attr('aria-pressed', on ? 'false' : 'true').toggleClass('is-on', !on);
       $b.find('.helpful-count').text(function (i, t) { return Number(t) + (on ? -1 : 1); });
     });
-    $('#write-review').on('click', function () { window.HBUI.toast('Reviews open to verified buyers only.'); });
+    /* Write a review */
+    var $rmodal = $('#review-modal');
+    function paintStarInput(n) {
+      $('.star-btn').each(function () {
+        var v = Number($(this).data('star'));
+        $(this).toggleClass('is-on', v <= n).attr('aria-checked', v === n ? 'true' : 'false');
+      });
+    }
+    function openReview() { $rmodal.addClass('open').attr('aria-hidden', 'false'); }
+    function closeReview() { $rmodal.removeClass('open').attr('aria-hidden', 'true'); }
+    $('#write-review').on('click', openReview);
+    $('[data-close-review]').on('click', closeReview);
+    $rmodal.on('click', function (e) { if (e.target === this) closeReview(); });
+    $(document).on('keydown', function (e) { if (e.key === 'Escape' && $rmodal.hasClass('open')) closeReview(); });
+    $('.star-btn').on('click', function () {
+      $('#rf-stars').val($(this).data('star'));
+      paintStarInput(Number($(this).data('star')));
+    });
+    paintStarInput(Number($('#rf-stars').val()) || 5);
+    $('#review-form').on('submit', function (e) {
+      e.preventDefault();
+      var $err = $('#review-form-error').removeClass('show').text('');
+      var $btn = $('#review-submit').prop('disabled', true);
+      $.ajax({
+        url: $(this).attr('action'),
+        method: 'POST',
+        data: $(this).serialize(),
+        headers: { 'X-CSRF-TOKEN': window.HB.csrf, 'Accept': 'application/json' }
+      }).done(function (res) {
+        window.HBUI.toast(res.message);
+        closeReview();
+        setTimeout(function () { window.location.reload(); }, 650);
+      }).fail(function (xhr) {
+        var msg = 'Something went wrong. Please try again.';
+        if (xhr.responseJSON && xhr.responseJSON.errors) {
+          var k = Object.keys(xhr.responseJSON.errors)[0];
+          if (k) msg = xhr.responseJSON.errors[k][0];
+        } else if (xhr.responseJSON && xhr.responseJSON.message) {
+          msg = xhr.responseJSON.message;
+        }
+        $err.text(msg).addClass('show');
+      }).always(function () { $btn.prop('disabled', false); });
+    });
 
     /* Add to cart (ajax) */
     $('#add-form').on('submit', function (e) {
