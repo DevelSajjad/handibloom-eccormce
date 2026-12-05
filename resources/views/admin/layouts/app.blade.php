@@ -10,7 +10,7 @@
       ['label' => 'Collections', 'icon' => 'layers', 'route' => null, 'badge' => null],
       ['label' => 'Slider', 'icon' => 'image', 'route' => 'admin.sliders', 'badge' => null],
       ['label' => 'Makers', 'icon' => 'palette', 'route' => null, 'badge' => null],
-      ['label' => 'Reviews', 'icon' => 'star', 'route' => null, 'badge' => '3'],
+      ['label' => 'Reviews', 'icon' => 'star', 'route' => 'admin.reviews', 'badge' => null],
     ],
     'Settings' => [
       ['label' => 'Users', 'icon' => 'users', 'route' => 'admin.settings.users', 'badge' => null],

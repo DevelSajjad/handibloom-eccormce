@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Admin\AuthController as AdminAuthController;
+use App\Http\Controllers\Admin\ReviewController;
 use App\Http\Controllers\Admin\SliderController;
 use App\Http\Controllers\Admin\Settings\RoleController;
 use App\Http\Controllers\Admin\Settings\UserController;
@@ -39,6 +40,14 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::post('sliders', [SliderController::class, 'store'])->name('sliders.store');
         Route::put('sliders/{slider}', [SliderController::class, 'update'])->name('sliders.update');
         Route::delete('sliders/{slider}', [SliderController::class, 'destroy'])->name('sliders.destroy');
+
+        /* Reviews */
+        Route::get('reviews', [ReviewController::class, 'index'])->name('reviews');
+        Route::get('reviews/data', [ReviewController::class, 'data'])->name('reviews.data');
+        Route::post('reviews/bulk-destroy', [ReviewController::class, 'bulkDestroy'])->name('reviews.bulkDestroy');
+        Route::get('reviews/{review}/edit', [ReviewController::class, 'edit'])->name('reviews.edit');
+        Route::put('reviews/{review}', [ReviewController::class, 'update'])->name('reviews.update');
+        Route::delete('reviews/{review}', [ReviewController::class, 'destroy'])->name('reviews.destroy');
 
         Route::prefix('settings')->name('settings.')->group(function () {
             /* Users */

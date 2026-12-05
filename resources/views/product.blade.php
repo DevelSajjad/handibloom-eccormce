@@ -138,8 +138,6 @@
 
         <ul class="pdp-trust">
           <li><svg aria-hidden="true"><use href="#i-leaf"/></svg>Handmade by {{ $product->maker->name }} in {{ $product->maker->city }}</li>
-          <li><svg aria-hidden="true"><use href="#i-shield"/></svg>Hypoallergenic · nickel &amp; lead free</li>
-          <li><svg aria-hidden="true"><use href="#i-return"/></svg>Free returns within 30 days</li>
         </ul>
       </div>
     </div>
