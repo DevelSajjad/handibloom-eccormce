@@ -10,9 +10,17 @@ use Illuminate\Support\Str;
 
 class Product extends Model
 {
+    public const ART_SYMBOLS = [
+        'art-earrings', 'art-earrings-ivory', 'art-bangles-red', 'art-bangles-velvet',
+        'art-bangle-blue', 'art-bangles-sage', 'art-candle', 'art-tealights',
+        'art-mandala', 'art-keychains', 'art-feltflowers', 'art-wreath',
+        'art-linen', 'art-box', 'art-pendant', 'art-rings', 'art-diffuser',
+        'art-basket', 'art-bookmark',
+    ];
+
     protected $fillable = [
         'slug', 'name', 'category_id', 'maker_id', 'price', 'compare_price',
-        'rating', 'reviews_count', 'sold', 'art', 'tint', 'tag', 'blurb',
+        'rating', 'reviews_count', 'sold', 'art', 'tint', 'image', 'tag', 'blurb',
         'stock', 'colors', 'sizes', 'materials', 'featured', 'position',
     ];
 
@@ -39,9 +47,19 @@ class Product extends Model
         return $this->hasMany(Review::class);
     }
 
+    public function images(): HasMany
+    {
+        return $this->hasMany(ProductImage::class)->orderBy('position')->orderBy('id');
+    }
+
     public function getRouteKeyName(): string
     {
         return 'slug';
+    }
+
+    public function imageUrl(): ?string
+    {
+        return $this->image ? '/storage/'.$this->image : null;
     }
 
     public function scopeInCategory(Builder $query, ?string $slug): Builder

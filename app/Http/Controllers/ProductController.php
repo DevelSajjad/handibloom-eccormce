@@ -10,7 +10,7 @@ class ProductController extends Controller
 {
     public function show(Product $product)
     {
-        $product->load('category', 'maker', 'reviews');
+        $product->load('category', 'maker', 'reviews', 'images');
 
         $related = Product::with('category', 'maker')
             ->where('id', '!=', $product->id)

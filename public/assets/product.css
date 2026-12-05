@@ -24,6 +24,8 @@
   width: 1px; background: rgba(230, 213, 189, 0.75);
 }
 .gv-art { position: absolute; inset: 0; height: 100%; width: 100%; padding: 7%; filter: drop-shadow(0 22px 26px rgba(120, 86, 60, 0.2)); }
+.gv-photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; border-radius: inherit; display: block; }
+.thumb-photo { width: 100%; height: 100%; object-fit: cover; border-radius: inherit; display: block; }
 .gv-closeup { position: absolute; inset: 0; }
 .gv-zoom { position: absolute; left: 50%; top: 50%; height: 150%; width: 150%; transform: translate(-42%, -50%); }
 .gallery .gview[data-view="1"]::after {

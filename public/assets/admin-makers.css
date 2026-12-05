@@ -1,0 +1,105 @@
+/* ==========================================================================
+   HandiBloom — Admin Makers (comfortable type, polished controls)
+   ========================================================================== */
+
+.makers-page .dataTables_wrapper table.dataTable tbody td { font-size: 14px; padding-block: 15px; }
+.makers-page .dataTables_wrapper table.dataTable thead th { font-size: 10.5px; }
+.makers-page .cell-sub { font-size: 12px; }
+.makers-page .count-pill { min-width: 32px; height: 26px; font-size: 12px; }
+.makers-page .count-pill.is-low { background: #FBECEA; color: var(--rose); }
+
+#bulkDelete { height: 38px; padding: 0 14px; font-size: 12px; }
+#bulkDelete:disabled { opacity: 0.5; cursor: not-allowed; }
+
+.col-select { width: 44px; }
+.makers-page .dataTables_wrapper table.dataTable th.col-select,
+.makers-page .dataTables_wrapper table.dataTable td.col-select { padding-right: 4px; }
+
+/* ---------- Editor modal ------------------------------------------------ */
+
+.modal-card--maker { max-width: 620px; }
+.makers-page .modal-head { padding: 22px 24px 18px; }
+.makers-page .modal-head h3 { font-size: 22px; }
+.makers-page .modal-head p { font-size: 13px; margin-top: 4px; }
+
+.maker-edit-body { padding: 22px 24px; gap: 18px; }
+
+.mk-top { display: flex; gap: 16px; align-items: flex-start; }
+.mk-avatar {
+  flex: none;
+  width: 84px;
+  height: 84px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: linear-gradient(145deg, #C8B9A6, #A9958A);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 16px 30px -20px rgba(34, 48, 43, 0.5);
+}
+.mk-avatar span { font-size: 28px; font-weight: 800; letter-spacing: -0.02em; color: #FFF8F0; }
+.mk-identity { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 14px; }
+.mk-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px 16px; }
+
+/* comfortable fields */
+.makers-page .fld > span { font-size: 13.5px; font-weight: 600; color: var(--ink-3); }
+.makers-page .fld > span small { font-weight: 400; color: var(--muted-2); }
+.makers-page .fld input:not([type="checkbox"]) { height: 48px; font-size: 14.5px; }
+.makers-page .fld input {
+  width: 100%;
+  border-radius: 11px;
+  border: 1px solid var(--line-2);
+  background: #fff;
+  padding: 0 14px;
+  font-family: inherit;
+  color: var(--ink);
+  transition: border-color 0.16s ease, box-shadow 0.16s ease;
+}
+.makers-page .fld input:focus { outline: none; border-color: var(--clay); box-shadow: 0 0 0 3px rgba(203, 145, 130, 0.16); }
+.makers-page .fld textarea {
+  width: 100%;
+  border-radius: 11px;
+  border: 1px solid var(--line-2);
+  background: #fff;
+  padding: 12px 14px;
+  font-family: inherit;
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--ink);
+  resize: vertical;
+  transition: border-color 0.16s ease, box-shadow 0.16s ease;
+}
+.makers-page .fld textarea:focus { outline: none; border-color: var(--clay); box-shadow: 0 0 0 3px rgba(203, 145, 130, 0.16); }
+
+/* beautiful checkbox */
+.makers-page input[type="checkbox"] {
+  appearance: none;
+  -webkit-appearance: none;
+  flex: none;
+  width: 22px;
+  height: 22px;
+  margin: 0;
+  border: 1.6px solid var(--line-2);
+  border-radius: 7px;
+  background: #fff center / 13px no-repeat;
+  cursor: pointer;
+  transition: background-color 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+}
+.makers-page input[type="checkbox"]:hover { border-color: var(--clay); }
+.makers-page input[type="checkbox"]:focus-visible { outline: none; box-shadow: 0 0 0 3px rgba(203, 145, 130, 0.16); }
+.makers-page input[type="checkbox"]:checked {
+  border-color: var(--terra);
+  background-color: var(--terra);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='13' height='13' viewBox='0 0 24 24' fill='none' stroke='%23FFFFFF' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E");
+}
+
+.makers-page .modal-foot { padding: 16px 24px; }
+.makers-page .modal-foot .btn { height: 46px; padding-inline: 22px; font-size: 13px; }
+
+@media (max-width: 680px) {
+  .mk-grid { grid-template-columns: 1fr; }
+  .mk-top { flex-direction: column; }
+  .mk-avatar { width: 72px; height: 72px; }
+  .mk-avatar span { font-size: 24px; }
+  .makers-page .modal-head,
+  .maker-edit-body,
+  .makers-page .modal-foot { padding-inline: 18px; }
+}

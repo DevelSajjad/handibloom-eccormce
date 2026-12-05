@@ -1,6 +1,9 @@
 <?php
 
 use App\Http\Controllers\Admin\AuthController as AdminAuthController;
+use App\Http\Controllers\Admin\CategoryController as AdminCategoryController;
+use App\Http\Controllers\Admin\MakerController as AdminMakerController;
+use App\Http\Controllers\Admin\ProductController as AdminProductController;
 use App\Http\Controllers\Admin\ReviewController;
 use App\Http\Controllers\Admin\SliderController;
 use App\Http\Controllers\Admin\Settings\RoleController;
@@ -32,6 +35,33 @@ Route::prefix('admin')->name('admin.')->group(function () {
 
     Route::middleware(EnsureAdmin::class)->group(function () {
         Route::view('/', 'admin.dashboard')->name('dashboard');
+
+        /* Makers */
+        Route::get('makers', [AdminMakerController::class, 'index'])->name('makers');
+        Route::get('makers/data', [AdminMakerController::class, 'data'])->name('makers.data');
+        Route::post('makers/bulk-destroy', [AdminMakerController::class, 'bulkDestroy'])->name('makers.bulkDestroy');
+        Route::get('makers/{maker}/edit', [AdminMakerController::class, 'edit'])->name('makers.edit');
+        Route::post('makers', [AdminMakerController::class, 'store'])->name('makers.store');
+        Route::put('makers/{maker}', [AdminMakerController::class, 'update'])->name('makers.update');
+        Route::delete('makers/{maker}', [AdminMakerController::class, 'destroy'])->name('makers.destroy');
+
+        /* Categories */
+        Route::get('categories', [AdminCategoryController::class, 'index'])->name('categories');
+        Route::get('categories/data', [AdminCategoryController::class, 'data'])->name('categories.data');
+        Route::post('categories/bulk-destroy', [AdminCategoryController::class, 'bulkDestroy'])->name('categories.bulkDestroy');
+        Route::get('categories/{category}/edit', [AdminCategoryController::class, 'edit'])->name('categories.edit');
+        Route::post('categories', [AdminCategoryController::class, 'store'])->name('categories.store');
+        Route::put('categories/{category}', [AdminCategoryController::class, 'update'])->name('categories.update');
+        Route::delete('categories/{category}', [AdminCategoryController::class, 'destroy'])->name('categories.destroy');
+
+        /* Products */
+        Route::get('products', [AdminProductController::class, 'index'])->name('products');
+        Route::get('products/data', [AdminProductController::class, 'data'])->name('products.data');
+        Route::post('products/bulk-destroy', [AdminProductController::class, 'bulkDestroy'])->name('products.bulkDestroy');
+        Route::get('products/{product:id}/edit', [AdminProductController::class, 'edit'])->name('products.edit');
+        Route::post('products', [AdminProductController::class, 'store'])->name('products.store');
+        Route::put('products/{product:id}', [AdminProductController::class, 'update'])->name('products.update');
+        Route::delete('products/{product:id}', [AdminProductController::class, 'destroy'])->name('products.destroy');
 
         /* Hero slider */
         Route::get('sliders', [SliderController::class, 'index'])->name('sliders');

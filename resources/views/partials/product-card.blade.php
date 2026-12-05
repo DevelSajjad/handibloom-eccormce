@@ -5,7 +5,11 @@
 <article class="product-card" data-id="{{ $product->id }}">
   <div class="pc-media" style="background:{{ $product->tint }}">
     <a href="{{ route('product.show', $product) }}" aria-label="View {{ $product->name }}">
-      <svg aria-hidden="true" viewBox="0 0 200 200"><use href="#{{ $product->art }}"/></svg>
+      @if ($product->image)
+        <img class="pc-photo" src="{{ $product->imageUrl() }}" alt="{{ $product->name }}" loading="lazy" />
+      @else
+        <svg aria-hidden="true" viewBox="0 0 200 200"><use href="#{{ $product->art }}"/></svg>
+      @endif
     </a>
     @if ($product->tag === 'best')
       <span class="pc-badge">Bestseller</span>

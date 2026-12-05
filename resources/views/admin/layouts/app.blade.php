@@ -3,13 +3,14 @@
     'Workspace' => [
       ['label' => 'Overview', 'icon' => 'grid', 'route' => 'admin.dashboard', 'badge' => null],
       ['label' => 'Orders', 'icon' => 'receipt', 'route' => null, 'badge' => '12'],
-      ['label' => 'Products', 'icon' => 'tag', 'route' => null, 'badge' => null],
+      ['label' => 'Products', 'icon' => 'tag', 'route' => 'admin.products', 'badge' => null],
+      ['label' => 'Categories', 'icon' => 'folder', 'route' => 'admin.categories', 'badge' => null],
       ['label' => 'Customers', 'icon' => 'users', 'route' => null, 'badge' => null],
     ],
     'Studio' => [
       ['label' => 'Collections', 'icon' => 'layers', 'route' => null, 'badge' => null],
       ['label' => 'Slider', 'icon' => 'image', 'route' => 'admin.sliders', 'badge' => null],
-      ['label' => 'Makers', 'icon' => 'palette', 'route' => null, 'badge' => null],
+      ['label' => 'Makers', 'icon' => 'palette', 'route' => 'admin.makers', 'badge' => null],
       ['label' => 'Reviews', 'icon' => 'star', 'route' => 'admin.reviews', 'badge' => null],
     ],
     'Settings' => [
@@ -95,6 +96,9 @@
                     @break
                   @case('image')
                     <rect x="3" y="3" width="18" height="18" rx="2.5"/><circle cx="8.5" cy="8.5" r="1.6"/><path d="m21 15.5-5-5L5 21"/>
+                    @break
+                  @case('folder')
+                    <path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/>
                     @break
                 @endswitch
               </svg>
