@@ -29,7 +29,7 @@ if (! function_exists('wishlist')) {
 
 if (! function_exists('promo_discount')) {
     /**
-     * Resolve a promo code to a percentage, or null when invalid.
+     * Resolve a promo code to a percentage (0.10 = 10%), or null when invalid/inactive.
      */
     function promo_discount(?string $code): ?float
     {
@@ -37,6 +37,12 @@ if (! function_exists('promo_discount')) {
             return null;
         }
 
-        return config('store.promos.'.strtoupper($code));
+        $promo = \App\Models\Promo::query()->where('code', strtoupper($code))->first();
+
+        if (! $promo || ! $promo->is_active) {
+            return null;
+        }
+
+        return $promo->percent / 100;
     }
 }

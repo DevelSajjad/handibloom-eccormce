@@ -6,6 +6,7 @@
       ['label' => 'Products', 'icon' => 'tag', 'route' => 'admin.products', 'badge' => null],
       ['label' => 'Categories', 'icon' => 'folder', 'route' => 'admin.categories', 'badge' => null],
       ['label' => 'Customers', 'icon' => 'users', 'route' => null, 'badge' => null],
+      ['label' => 'Promos', 'icon' => 'ticket', 'route' => 'admin.promos', 'badge' => null],
     ],
     'Studio' => [
       ['label' => 'Collections', 'icon' => 'layers', 'route' => null, 'badge' => null],
@@ -14,10 +15,13 @@
       ['label' => 'Reviews', 'icon' => 'star', 'route' => 'admin.reviews', 'badge' => null],
     ],
     'Settings' => [
+      ['label' => 'Delivery', 'icon' => 'truck', 'route' => 'admin.settings.delivery', 'badge' => null],
       ['label' => 'Users', 'icon' => 'users', 'route' => 'admin.settings.users', 'badge' => null],
       ['label' => 'Roles & Permissions', 'icon' => 'shield', 'route' => 'admin.settings.roles', 'badge' => null],
     ],
   ];
+
+  $settingsActive = collect($nav['Settings'])->contains(fn ($item) => $item['route'] && request()->routeIs($item['route']));
 @endphp
 <!DOCTYPE html>
 <html lang="en">
@@ -60,8 +64,18 @@
 
     <nav class="nav">
       @foreach ($nav as $group => $items)
-        <div class="nav-group">
-          <div class="nav-title">{{ $group }}</div>
+        @php $isSettings = $group === 'Settings'; @endphp
+        <div class="nav-group {{ $isSettings ? 'nav-group--collapsible' : '' }}" @if ($isSettings) data-collapsed="{{ $settingsActive ? 'false' : 'true' }}" @endif>
+          @if ($isSettings)
+            <button type="button" class="nav-title nav-title--toggle" id="settingsToggle" aria-expanded="{{ $settingsActive ? 'true' : 'false' }}" aria-controls="settingsItems">
+              <span>{{ $group }}</span>
+              <svg class="nav-caret" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+            </button>
+            <div class="nav-sub" id="settingsItems">
+          @else
+            <div class="nav-title">{{ $group }}</div>
+            <div class="nav-sub">
+          @endif
           @foreach ($items as $item)
             @php $isActive = $item['route'] && request()->routeIs($item['route']); @endphp
             <a href="{{ $item['route'] ? route($item['route']) : '#' }}"
@@ -100,6 +114,12 @@
                   @case('folder')
                     <path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/>
                     @break
+                  @case('ticket')
+                    <path d="M3 9a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v2a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/><path d="M13 7v10M7 7v10" stroke-dasharray="2 3"/>
+                    @break
+                  @case('truck')
+                    <path d="M1 6h13v11H3l-2-4Z"/><path d="M14 9h4l3 4v4h-7z"/><circle cx="6" cy="17" r="1.6"/><circle cx="17" cy="17" r="1.6"/>
+                    @break
                 @endswitch
               </svg>
               <span class="nav-label">{{ $item['label'] }}</span>
@@ -108,6 +128,7 @@
               @endif
             </a>
           @endforeach
+            </div>
         </div>
       @endforeach
     </nav>

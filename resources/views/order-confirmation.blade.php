@@ -13,26 +13,26 @@
         <a href="{{ route('shop') }}" class="btn btn-ghost btn-sm">Back to the shop</a>
       </div>
     @else
-      @php
-        $payLabel = ['upi' => 'UPI', 'card' => 'Card', 'netbanking' => 'Net banking', 'cod' => 'Cash on delivery'][$order->payment_method] ?? 'Card';
-      @endphp
-      <div class="confirm-hero">
-        <div class="confirm-mark"><svg aria-hidden="true"><use href="#i-check"/></svg></div>
-        <h1 class="confirm-title">Thank you, {{ explode(' ', trim($order->name))[0] ?: 'friend' }}</h1>
-        <p class="confirm-body">Your order is confirmed. Each piece is finished by hand, so we will email you the day it ships — usually within five working days.</p>
+        @php
+          $payLabel = ['upi' => 'UPI', 'card' => 'Card', 'netbanking' => 'Net banking', 'cod' => 'Cash on delivery', 'none' => 'Cash on delivery'][$order->payment_method] ?? 'Cash on delivery';
+        @endphp
+        <div class="confirm-hero">
+          <div class="confirm-mark"><svg aria-hidden="true"><use href="#i-check"/></svg></div>
+          <h1 class="confirm-title">Thank you, {{ explode(' ', trim($order->name))[0] ?: 'friend' }}</h1>
+          <p class="confirm-body">Your order is confirmed. Each piece is finished by hand, so we will call you the day it ships — usually within five working days.</p>
 
-        <dl class="confirm-meta">
-          <div><dt>Order number</dt><dd>{{ $order->order_number }}</dd></div>
-          <div><dt>Total paid</dt><dd>{{ money($order->total) }}</dd></div>
-          <div><dt>Delivering to</dt><dd>{{ $order->address }}</dd></div>
-          <div><dt>Payment</dt><dd>{{ $payLabel }}</dd></div>
-        </dl>
+          <dl class="confirm-meta">
+            <div><dt>Order number</dt><dd>{{ $order->order_number }}</dd></div>
+            <div><dt>Total</dt><dd>{{ money($order->total) }}</dd></div>
+            <div><dt>Delivering to</dt><dd>{{ $order->address }}</dd></div>
+            <div><dt>Payment</dt><dd>{{ $payLabel }}</dd></div>
+          </dl>
 
-        <div class="confirm-actions">
-          <a href="{{ route('track', ['id' => $order->order_number]) }}" class="btn btn-ink">Track this order</a>
-          <a href="{{ route('shop') }}" class="btn btn-soft">Keep browsing</a>
+          <div class="confirm-actions">
+            <a href="{{ route('track', ['id' => $order->order_number]) }}" class="btn btn-ink">Track this order</a>
+            <a href="{{ route('shop') }}" class="btn btn-soft">Keep browsing</a>
+          </div>
         </div>
-      </div>
 
       <div class="confirm-panel">
         <div>
@@ -51,14 +51,20 @@
           <div style="margin-top:12px">
             @foreach ($order->items as $item)
               <div class="order-mini">
-                <span class="order-mini-thumb" style="background:{{ $item->tint }}">
-                  <svg aria-hidden="true" viewBox="0 0 200 200"><use href="#{{ $item->art }}"/></svg>
-                  <span class="order-mini-qty">{{ $item->qty }}</span></span>
+                <span class="order-mini-media" style="background:{{ $item->tint }}">
+                  <span class="order-mini-thumb">
+                    @include('partials.line-thumb', ['product' => $item->product, 'variant' => $item->variant, 'art' => $item->art, 'tint' => $item->tint])
+                  </span>
+                  <span class="order-mini-qty" aria-label="Quantity {{ $item->qty }}">{{ $item->qty }}</span>
+                </span>
                 <div style="min-width:0;flex:1">
                   <p class="order-mini-name">{{ $item->name }}</p>
                   <p class="order-mini-variant">{{ $item->variant }}</p>
                 </div>
-                <p class="order-mini-price">{{ money($item->price * $item->qty) }}</p>
+                <div class="order-mini-figures">
+                  <p class="order-mini-price">{{ money($item->price * $item->qty + ($item->gift ? 60 * $item->qty : 0)) }}</p>
+                  <p class="order-mini-breakdown">{{ $item->qty }} × {{ money($item->price) }}</p>
+                </div>
               </div>
             @endforeach
           </div>
@@ -68,16 +74,13 @@
               <div><span>Discount{{ $order->promo ? ' ('.$order->promo.')' : '' }}</span><span>−{{ money($order->discount) }}</span></div>
             @endif
             <div><span>Delivery</span><span>{!! $order->delivery ? money($order->delivery) : '<span class="is-free">Free</span>' !!}</span></div>
-            @if ($order->cod_fee)
-              <div><span>COD handling</span><span>৳40</span></div>
-            @endif
             <div class="is-total"><span>Total</span><span>{{ money($order->total) }}</span></div>
           </div>
         </div>
       </div>
 
       <div class="confirm-help">
-        <p style="font-size:12px;line-height:1.75;color:var(--muted)">Something wrong with the address? Reply to the confirmation email within two hours and we will catch it before packing.</p>
+        <p style="font-size:13px;line-height:1.75;color:var(--muted)">Something wrong with the address? Call the studio within two hours and we will catch it before packing.</p>
         <a href="{{ route('contact') }}" class="link-arrow">Contact the studio <svg style="height:14px;width:14px" aria-hidden="true"><use href="#i-arrow"/></svg></a>
       </div>
 

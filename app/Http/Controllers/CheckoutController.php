@@ -2,8 +2,11 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\DeliveryMethod;
 use App\Models\Order;
 use App\Models\OrderItem;
+use App\Models\Promo;
+use App\Models\PromoUsage;
 use App\Support\Cart;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -21,41 +24,81 @@ class CheckoutController extends Controller
             return redirect()->route('cart')->with('status', 'Add something first.');
         }
 
+        $userId = auth()->id();
+        $subtotal = $this->cart->subtotal();
         $promo = Session::get('promo');
-        if ($promo && promo_discount($promo) === null) {
+        $promoModel = $promo ? Promo::query()->where('code', $promo)->where('is_active', true)->first() : null;
+
+        // drop a code that no longer applies, or one this customer already spent
+        if (! $promoModel
+            || ! $userId
+            || $promoModel->blockedReason($userId, $subtotal)) {
             Session::forget('promo');
             $promo = null;
         }
 
+        $methods = DeliveryMethod::query()->active()->ordered()->get();
+
         return view('checkout', [
             'lines' => $this->cart->lines(),
-            'subtotal' => $this->cart->subtotal(),
+            'subtotal' => $subtotal,
             'promo' => $promo,
-            'states' => config('store.states'),
+            'promoPercent' => $promoModel?->percent ?? 0,
+            'methods' => $methods,
+            'methodsJson' => $methods->map(fn (DeliveryMethod $m) => [
+                'slug' => $m->slug,
+                'fee' => $m->fee,
+                'free_threshold' => $m->free_threshold,
+            ])->values(),
         ]);
     }
 
     public function applyPromo(Request $request)
     {
+        $user = $request->user();
+
+        if (! $user) {
+            return response()->json([
+                'ok' => false,
+                'message' => 'Sign in to use a promo code.',
+                'needs_login' => true,
+            ], 401);
+        }
+
         $code = strtoupper(trim((string) $request->input('promo')));
 
         if ($code === '') {
             return response()->json(['ok' => false, 'message' => 'Enter a code first.'], 422);
         }
 
-        if (promo_discount($code) === null) {
-            return response()->json(['ok' => false, 'message' => '“'.$code.'” is not a valid code. Try BLOOM10.'], 422);
+        $promo = Promo::query()->where('code', $code)->where('is_active', true)->first();
+
+        if (! $promo) {
+            return response()->json(['ok' => false, 'message' => '“'.$code.'” is not a valid code.'], 422);
+        }
+
+        $subtotal = $this->cart->subtotal();
+
+        if ($reason = $promo->blockedReason($user->id, $subtotal)) {
+            return response()->json(['ok' => false, 'message' => $reason], 422);
         }
 
         Session::put('promo', $code);
-        $discount = (int) round($this->cart->subtotal() * promo_discount($code));
 
         return response()->json([
             'ok' => true,
             'promo' => $code,
-            'discount' => $discount,
-            'message' => 'Code '.$code.' applied — '.money($discount).' off.',
+            'percent' => $promo->percent,
+            'discount' => $promo->discountFor($subtotal),
+            'message' => 'Code '.$code.' applied.',
         ]);
+    }
+
+    public function removePromo()
+    {
+        Session::forget('promo');
+
+        return response()->json(['ok' => true, 'message' => 'Promo removed.']);
     }
 
     public function place(Request $request)
@@ -64,50 +107,43 @@ class CheckoutController extends Controller
             return back()->withErrors(['cart' => 'Your cart is empty.']);
         }
 
-        $request->merge([
-            'card' => preg_replace('/\s+/', '', (string) $request->input('card')),
-        ]);
-
         $data = $request->validate([
-            'email' => ['required', 'email'],
-            'phone' => ['required', 'regex:/^[6-9]\d{9}$/'],
+            'phone' => ['required', 'regex:/^(?:\+?88)?01[3-9]\d{8}$/'],
             'name' => ['required', 'string', 'min:3'],
             'address' => ['required', 'string', 'min:8'],
-            'city' => ['required', 'string', 'min:2'],
-            'state' => ['required', 'string'],
-            'pin' => ['required', 'regex:/^\d{6}$/'],
-            'shipping' => ['required', 'in:standard,express,pickup'],
-            'pay' => ['required', 'in:upi,card,netbanking,cod'],
-            'upi' => ['nullable', 'required_if:pay,upi', 'regex:/^[\w.\-]{2,}@[a-zA-Z]{2,}$/'],
-            'card' => ['nullable', 'required_if:pay,card', 'regex:/^\d{15,16}$/'],
-            'exp' => ['nullable', 'required_if:pay,card'],
+            'shipping' => ['required', 'string', 'exists:delivery_methods,slug'],
             'terms' => ['accepted'],
+        ], [
+            'phone.regex' => 'Enter a valid Bangladeshi mobile number (e.g. 01712345678).',
         ]);
 
+        $user = $request->user();
         $subtotal = $this->cart->subtotal();
-        $promo = Session::get('promo');
-        $discount = $promo ? (int) round($subtotal * (promo_discount($promo) ?? 0)) : 0;
+        $promoCode = $user ? Session::get('promo') : null;
+        $promoModel = $promoCode ? Promo::query()->where('code', $promoCode)->where('is_active', true)->first() : null;
 
-        $delivery = match ($data['shipping']) {
-            'pickup' => 0,
-            'express' => config('store.shipping.express'),
-            default => $subtotal >= config('store.shipping.free_threshold') ? 0 : config('store.shipping.flat'),
-        };
+        if ($promoModel && $promoModel->blockedReason($user->id, $subtotal)) {
+            $promoModel = null;
+        }
 
-        $codFee = $data['pay'] === 'cod' ? config('store.shipping.cod_fee') : 0;
-        $total = $subtotal - $discount + $delivery + $codFee;
+        $discount = $promoModel ? $promoModel->discountFor($subtotal) : 0;
+        $promo = $promoModel && $discount > 0 ? $promoModel->code : null;
 
-        $order = DB::transaction(function () use ($data, $subtotal, $discount, $delivery, $codFee, $total, $promo) {
+        $method = DeliveryMethod::query()->where('slug', $data['shipping'])->first();
+        $delivery = $method ? $method->feeFor($subtotal) : 0;
+
+        $codFee = 0;
+        $total = $subtotal - $discount + $delivery;
+
+        $order = DB::transaction(function () use ($data, $subtotal, $discount, $delivery, $codFee, $total, $promo, $promoModel, $user) {
             $order = Order::create([
                 'order_number' => Order::generateNumber(),
                 'name' => $data['name'],
-                'email' => $data['email'],
+                'email' => $user?->email,
                 'phone' => $data['phone'],
-                'address' => implode(', ', array_filter([
-                    $data['address'], $data['city'], $data['state'], $data['pin'],
-                ])),
+                'address' => $data['address'],
                 'shipping_method' => $data['shipping'],
-                'payment_method' => $data['pay'],
+                'payment_method' => 'none',
                 'subtotal' => $subtotal,
                 'discount' => $discount,
                 'delivery' => $delivery,
@@ -117,6 +153,16 @@ class CheckoutController extends Controller
                 'status' => 'placed',
                 'placed_at' => now(),
             ]);
+
+            if ($promoModel && $user) {
+                // unique(promo_id, user_id) makes a double redemption impossible
+                PromoUsage::firstOrCreate([
+                    'promo_id' => $promoModel->id,
+                    'user_id' => $user->id,
+                ], [
+                    'order_id' => $order->id,
+                ]);
+            }
 
             foreach ($this->cart->lines() as $line) {
                 OrderItem::create([

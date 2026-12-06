@@ -2,8 +2,10 @@
 
 use App\Http\Controllers\Admin\AuthController as AdminAuthController;
 use App\Http\Controllers\Admin\CategoryController as AdminCategoryController;
+use App\Http\Controllers\Admin\DeliveryMethodController;
 use App\Http\Controllers\Admin\MakerController as AdminMakerController;
 use App\Http\Controllers\Admin\ProductController as AdminProductController;
+use App\Http\Controllers\Admin\PromoController;
 use App\Http\Controllers\Admin\ReviewController;
 use App\Http\Controllers\Admin\SliderController;
 use App\Http\Controllers\Admin\Settings\RoleController;
@@ -79,7 +81,25 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::put('reviews/{review}', [ReviewController::class, 'update'])->name('reviews.update');
         Route::delete('reviews/{review}', [ReviewController::class, 'destroy'])->name('reviews.destroy');
 
+        /* Promos */
+        Route::get('promos', [PromoController::class, 'index'])->name('promos');
+        Route::get('promos/data', [PromoController::class, 'data'])->name('promos.data');
+        Route::post('promos/bulk-destroy', [PromoController::class, 'bulkDestroy'])->name('promos.bulkDestroy');
+        Route::get('promos/{promo}/edit', [PromoController::class, 'edit'])->name('promos.edit');
+        Route::post('promos', [PromoController::class, 'store'])->name('promos.store');
+        Route::put('promos/{promo}', [PromoController::class, 'update'])->name('promos.update');
+        Route::delete('promos/{promo}', [PromoController::class, 'destroy'])->name('promos.destroy');
+
         Route::prefix('settings')->name('settings.')->group(function () {
+            /* Delivery methods */
+            Route::get('delivery', [DeliveryMethodController::class, 'index'])->name('delivery');
+            Route::get('delivery/data', [DeliveryMethodController::class, 'data'])->name('delivery.data');
+            Route::post('delivery/bulk-destroy', [DeliveryMethodController::class, 'bulkDestroy'])->name('delivery.bulkDestroy');
+            Route::get('delivery/{delivery}/edit', [DeliveryMethodController::class, 'edit'])->name('delivery.edit');
+            Route::post('delivery', [DeliveryMethodController::class, 'store'])->name('delivery.store');
+            Route::put('delivery/{delivery}', [DeliveryMethodController::class, 'update'])->name('delivery.update');
+            Route::delete('delivery/{delivery}', [DeliveryMethodController::class, 'destroy'])->name('delivery.destroy');
+
             /* Users */
             Route::get('users', [UserController::class, 'index'])->name('users');
             Route::get('users/data', [UserController::class, 'data'])->name('users.data');
@@ -132,6 +152,7 @@ Route::post('/wishlist/clear', [WishlistController::class, 'clear'])->name('wish
 /* Checkout */
 Route::get('/checkout', [CheckoutController::class, 'index'])->name('checkout');
 Route::post('/checkout/promo', [CheckoutController::class, 'applyPromo'])->name('checkout.promo');
+Route::delete('/checkout/promo', [CheckoutController::class, 'removePromo'])->name('checkout.promo.remove');
 Route::post('/checkout', [CheckoutController::class, 'place'])->name('checkout.place');
 
 /* Orders */

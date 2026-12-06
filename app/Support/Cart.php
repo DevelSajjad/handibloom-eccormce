@@ -2,6 +2,7 @@
 
 namespace App\Support;
 
+use App\Models\DeliveryMethod;
 use App\Models\Product;
 use Illuminate\Support\Facades\Session;
 
@@ -99,7 +100,7 @@ class Cart
             return [];
         }
 
-        $products = Product::with('category', 'maker')
+        $products = Product::with('category', 'maker', 'images')
             ->whereIn('id', array_column($items, 'product_id'))
             ->get()
             ->keyBy('id');
@@ -144,6 +145,12 @@ class Cart
         $subtotal = $this->subtotal();
         if ($subtotal === 0) {
             return 0;
+        }
+
+        $method = DeliveryMethod::query()->active()->ordered()->first();
+
+        if ($method) {
+            return $method->feeFor($subtotal);
         }
 
         return $subtotal >= self::FREE_SHIPPING_THRESHOLD ? 0 : self::SHIPPING_FLAT;

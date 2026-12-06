@@ -62,6 +62,36 @@ class Product extends Model
         return $this->image ? '/storage/'.$this->image : null;
     }
 
+    /**
+     * Photo for a chosen colourway. Images are positional: the Nth colour
+     * maps to the Nth uploaded image (wrapping if there are fewer images).
+     */
+    public function thumbnailFor(?string $variant): ?string
+    {
+        $variant = trim((string) $variant);
+        $colors = $this->colors ?? [];
+
+        if ($variant !== '' && $images = $this->images) {
+            $index = null;
+            foreach ($colors as $i => $color) {
+                if (($color['name'] ?? null) === $variant) {
+                    $index = $i;
+                    break;
+                }
+            }
+
+            if ($index !== null && $images->isNotEmpty()) {
+                return $images[$index % $images->count()]->imageUrl();
+            }
+        }
+
+        if ($this->images->isNotEmpty()) {
+            return $this->images->first()->imageUrl();
+        }
+
+        return $this->imageUrl();
+    }
+
     public function scopeInCategory(Builder $query, ?string $slug): Builder
     {
         if (! $slug || $slug === 'all') {

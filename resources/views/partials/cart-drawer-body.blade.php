@@ -12,8 +12,8 @@
   @foreach ($cartLines as $line)
     @php $product = $line['product']; $item = $line['item']; @endphp
     <div style="display:flex;gap:12px;border-bottom:1px solid rgba(237,230,220,.8);padding:14px 0">
-      <span style="display:grid;place-items:center;height:76px;width:60px;flex-shrink:0;overflow:hidden;border-radius:10px;border:1px solid var(--line);background:{{ $product->tint }}">
-        <svg style="height:100%;width:100%" aria-hidden="true" viewBox="0 0 200 200"><use href="#{{ $product->art }}"/></svg>
+      <span class="drawer-thumb">
+        @include('partials.line-thumb', ['product' => $product, 'variant' => $item['variant']])
       </span>
       <div style="min-width:0;flex:1">
         <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:8px">
@@ -29,10 +29,10 @@
           </button>
         </div>
         <div style="margin-top:10px;display:flex;align-items:center;justify-content:space-between;gap:8px">
-          <div class="qty" style="height:32px">
-            <button type="button" class="js-line-dec" data-key="{{ $line['key'] }}" style="height:32px;width:32px" aria-label="Decrease quantity"><svg style="height:12px;width:12px" aria-hidden="true"><use href="#i-minus"/></svg></button>
-            <output style="font-size:11.5px">{{ $item['qty'] }}</output>
-            <button type="button" class="js-line-inc" data-key="{{ $line['key'] }}" style="height:32px;width:32px" aria-label="Increase quantity"><svg style="height:12px;width:12px" aria-hidden="true"><use href="#i-plus"/></svg></button>
+          <div class="qty qty-sm">
+            <button type="button" class="js-line-dec" data-key="{{ $line['key'] }}" aria-label="Decrease quantity"><svg style="height:12px;width:12px" aria-hidden="true"><use href="#i-minus"/></svg></button>
+            <output class="qty-value">{{ $item['qty'] }}</output>
+            <button type="button" class="js-line-inc" data-key="{{ $line['key'] }}" aria-label="Increase quantity"><svg style="height:12px;width:12px" aria-hidden="true"><use href="#i-plus"/></svg></button>
           </div>
           <span style="font-size:12px;font-weight:500">{{ money($line['line_total']) }}</span>
         </div>

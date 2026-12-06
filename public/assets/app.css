@@ -225,7 +225,20 @@ select.field { appearance: none; padding-inline-end: 36px; background-image: url
 .qty button { display: grid; place-items: center; height: 44px; width: 44px; border-radius: 999px; color: rgba(34, 48, 43, 0.7); transition: color 0.2s ease; }
 .qty button:hover { color: var(--terra); }
 .qty button:disabled { opacity: 0.35; cursor: not-allowed; }
-.qty output { width: 28px; text-align: center; font-size: 13px; font-weight: 500; }
+.qty output {
+  min-width: 34px;
+  padding-inline: 4px;
+  text-align: center;
+  font-size: 14px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+  line-height: 1;
+}
+/* compact variant used inside the cart drawer */
+.qty.qty-sm { height: 32px; }
+.qty.qty-sm button { height: 32px; width: 32px; }
+.qty.qty-sm output { min-width: 26px; font-size: 12.5px; padding-inline: 2px; }
 
 .acc-item { border-bottom: 1px solid var(--line); }
 .acc-toggle { display: flex; width: 100%; align-items: center; justify-content: space-between; gap: 16px; padding-block: 16px; text-align: start; background: none; border: 0; cursor: pointer; }
