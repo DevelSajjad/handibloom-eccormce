@@ -305,8 +305,18 @@
 
     /* Gallery */
     function galleryCount() { return (P.images && P.images.length) ? P.images.length : 4; }
+    function colorImageIndex() {
+      if (!(P.images && P.images.length)) return -1;
+      var i = P.colors.findIndex(function (c) { return c.name === state.color; });
+      if (i < 0) return -1;
+      return i % P.images.length;
+    }
     function slideMarkup(i, art, tint) {
-      if (P.images && P.images.length) return '<figure class="gview" data-view="' + i + '"><img class="gv-photo" src="' + P.images[i] + '" alt="' + P.productArt + '" /></figure>';
+      if (P.images && P.images.length) {
+        var ci = P.colors[i] ? P.colors[i].name : '';
+        var cap = ci ? '<span class="gv-tag">' + ci + '</span>' : '';
+        return '<figure class="gview" data-view="' + i + '"><img class="gv-photo" src="' + P.images[i] + '" alt="' + P.productArt + '" />' + cap + '</figure>';
+      }
       if (i === 0 && P.image) return '<figure class="gview" data-view="0"><img class="gv-photo" src="' + P.image + '" alt="' + P.productArt + '" /></figure>';
       if (i === 0) return '<figure class="gview" data-view="0"><div class="gv-book"></div><svg class="gv-art" viewBox="0 0 240 268" preserveAspectRatio="xMidYMid meet"><use href="#' + art + '"/></svg></figure>';
       if (i === 1) return '<figure class="gview" data-view="1"><div class="gv-closeup" style="background:' + tint + '"></div><svg class="gv-zoom" viewBox="0 0 240 268"><use href="#' + art + '"/></svg><span class="gv-tag">Close up · 2×</span></figure>';
@@ -338,19 +348,26 @@
       $('[data-thumb="' + state.view + '"]').attr('aria-current', 'true');
       $('#gal-index').text(state.view + 1);
     }
-    $('#thumbs').on('click', '[data-thumb]', function () { show(Number($(this).data('thumb'))); });
-    $('#gal-prev').on('click', function () { show(state.view - 1); });
-    $('#gal-next').on('click', function () { show(state.view + 1); });
+    function syncColourFromView() {
+      if (!(P.images && P.images.length)) return;
+      var c = P.colors[state.view % P.colors.length];
+      if (!c || c.soldout || c.name === state.color) return;
+      state.color = c.name; state.art = c.art; state.tint = c.tint;
+      paintSwatches();
+    }
+    $('#thumbs').on('click', '[data-thumb]', function () { show(Number($(this).data('thumb'))); syncColourFromView(); });
+    $('#gal-prev').on('click', function () { show(state.view - 1); syncColourFromView(); });
+    $('#gal-next').on('click', function () { show(state.view + 1); syncColourFromView(); });
     $('#gallery').on('keydown', function (e) {
-      if (e.key === 'ArrowLeft') { e.preventDefault(); show(state.view - 1); }
-      if (e.key === 'ArrowRight') { e.preventDefault(); show(state.view + 1); }
+      if (e.key === 'ArrowLeft') { e.preventDefault(); show(state.view - 1); syncColourFromView(); }
+      if (e.key === 'ArrowRight') { e.preventDefault(); show(state.view + 1); syncColourFromView(); }
     });
     var touchX = null;
     $('#gallery').on('touchstart', function (e) { touchX = e.originalEvent.changedTouches[0].clientX; });
     $('#gallery').on('touchend', function (e) {
       if (touchX === null) return;
       var dx = e.originalEvent.changedTouches[0].clientX - touchX;
-      if (Math.abs(dx) > 42) show(state.view + (dx < 0 ? 1 : -1));
+      if (Math.abs(dx) > 42) { show(state.view + (dx < 0 ? 1 : -1)); syncColourFromView(); }
       touchX = null;
     });
 
@@ -371,7 +388,9 @@
       var name = $(this).data('color');
       var c = P.colors.filter(function (x) { return x.name === name; })[0];
       state.color = name; state.art = c.art; state.tint = c.tint;
-      paintSwatches(); paintGallery();
+      paintSwatches();
+      var imgIndex = colorImageIndex();
+      if (imgIndex >= 0) { show(imgIndex); } else { paintGallery(); }
     });
 
     /* Sizes */
@@ -569,6 +588,8 @@
 
     /* Boot */
     paintSwatches(); paintSizes(); paintGallery(); paintTotal(); renderReviews(); recompute();
+    var bootImg = colorImageIndex();
+    if (bootImg > 0) { show(bootImg); }
     setTimeout(function () { $('.bar-fill').each(function () { $(this).css('width', $(this).data('width')); }); }, 200);
   });
 </script>

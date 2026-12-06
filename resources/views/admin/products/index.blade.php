@@ -115,16 +115,31 @@
                 <label class="fld"><span>Slug <small>optional — auto from name</small></span>
                   <input type="text" id="pSlug" name="slug" maxlength="140" placeholder="pink-blossom-earrings" />
                 </label>
-                <div class="fld">
-                  <span>Product images <small>optional · add several</small></span>
-                  <input type="file" id="pImages" name="images[]" accept="image/*" multiple class="pe-file" />
-                </div>
               </div>
             </div>
 
-            <div class="pe-images" id="peImages" hidden>
-              <p class="pe-section-title">Current images <span class="pe-images-hint">tick an image to remove it</span></p>
-              <div class="pe-image-grid" id="peImageGrid"></div>
+            <div class="pe-media">
+              <div class="pe-media-head">
+                <span class="pe-media-title">Product photos</span>
+                <span class="pe-media-badge" id="peImageCount">0 photos</span>
+              </div>
+
+              <label class="pe-drop" id="peUploader" for="pImages">
+                <input type="file" id="pImages" name="images[]" accept="image/*" multiple class="pe-drop-input" />
+                <span class="pe-drop-glow" aria-hidden="true"></span>
+                <span class="pe-drop-ico" aria-hidden="true">
+                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.7"/><path d="m21 15-5-5L5 21"/></svg>
+                </span>
+                <span class="pe-drop-copy">
+                  <b>Drop photos here, or <span class="pe-drop-browse">browse</span></b>
+                  <em>Square works best · first photo becomes the cover</em>
+                </span>
+                <span class="pe-drop-specs">
+                  <span>1:1</span><span>≥ 1000px</span><span>JPG · PNG · WEBP</span><span>≤ 4 MB</span>
+                </span>
+              </label>
+
+              <div class="pe-gallery" id="peGallery"></div>
             </div>
 
             <div class="pe-section">
@@ -202,16 +217,16 @@
               <div class="pe-grid">
                 <label class="fld"><span>Colorways</span>
                   <textarea id="pColors" name="colors_text" class="lines-input" rows="5" placeholder="Blush | #F9E3E1 | art-earrings&#10;Ivory | #F6F0E3 | art-earrings-ivory | soldout" required></textarea>
-                  <small class="line-hint">Name | #tint | art-symbol | soldout (optional)</small>
+                  <span class="hint-box">Each line is one colorway: <b>Name | #tint | art-symbol | soldout (optional)</b></span>
                 </label>
                 <label class="fld"><span>Sizes</span>
                   <textarea id="pSizes" name="sizes_text" class="lines-input" rows="5" placeholder="Standard | 3.4 cm&#10;Long | 4.6 cm" required></textarea>
-                  <small class="line-hint">Name | dimension</small>
+                  <span class="hint-box">Each line is one size: <b>Name | dimension</b></span>
                 </label>
               </div>
               <label class="fld" style="margin-top:14px"><span>Materials &amp; dimensions</span>
                 <textarea id="pMaterials" name="materials_text" class="lines-input" rows="3" placeholder="Resin | UV-stable epoxy&#10;Hooks | 18k gold plated brass" required></textarea>
-                <small class="line-hint">Label | Value</small>
+                <span class="hint-box">Each line is one spec: <b>Label | Value</b></span>
               </label>
             </div>
           </div>
@@ -330,25 +345,69 @@
           ini.style.display = '';
         }
       }
-      function renderImages(images) {
-        var box = document.getElementById('peImages');
-        var grid = document.getElementById('peImageGrid');
+      var currentImages = [];
+      var newFiles = [];
+      function syncPicker() {
+        var picker = document.getElementById('pImages');
+        try {
+          var dt = new DataTransfer();
+          newFiles.forEach(function (f) { dt.items.add(f); });
+          picker.files = dt.files;
+        } catch (e) { /* older browsers: leave native selection */ }
+      }
+      function renderGallery() {
+        var grid = document.getElementById('peGallery');
         grid.innerHTML = '';
-        if (!images || !images.length) { box.hidden = true; return; }
-        box.hidden = false;
-        images.forEach(function (img) {
+        var total = currentImages.length + newFiles.length;
+        document.getElementById('peImageCount').textContent = total + (total === 1 ? ' photo' : ' photos');
+
+        currentImages.forEach(function (img, i) {
           var tile = document.createElement('label');
-          tile.className = 'pe-img-tile';
+          tile.className = 'pe-gtile';
           tile.innerHTML = '<img src="' + img.url + '" alt="" />'
-            + '<span class="pe-img-x" title="Remove"><input type="checkbox" name="removed_images[]" value="' + img.id + '" /></span>';
+            + (i === 0 ? '<span class="pe-cover">Cover</span>' : '')
+            + '<span class="pe-rm" title="Remove">'
+            + '<input type="checkbox" name="removed_images[]" value="' + img.id + '" />'
+            + '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg></span>';
+          grid.appendChild(tile);
+        });
+
+        newFiles.forEach(function (file, idx) {
+          var tile = document.createElement('span');
+          tile.className = 'pe-gtile pe-gtile--new';
+          tile.innerHTML = '<img src="' + URL.createObjectURL(file) + '" alt="" />'
+            + '<span class="pe-new-badge">New</span>'
+            + '<button type="button" class="pe-rm pe-rm--new" data-new-remove="' + idx + '" title="Remove">'
+            + '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button>';
           grid.appendChild(tile);
         });
       }
       $('#pName, #pTint').on('input change', paintPreview);
-      $('#pImages').on('change', function () {
-        if (this.files && this.files[0]) {
-          showImage(URL.createObjectURL(this.files[0]));
-        }
+
+      var uploader = document.getElementById('peUploader');
+      function addFiles(fileList) {
+        Array.prototype.forEach.call(fileList, function (file) {
+          if (/^image\//.test(file.type)) newFiles.push(file);
+        });
+        syncPicker();
+        renderGallery();
+      }
+      $('#pImages').on('change', function () { if (this.files && this.files.length) addFiles(this.files); });
+      $('#peGallery').on('click', '[data-new-remove]', function (e) {
+        e.preventDefault(); e.stopPropagation();
+        newFiles.splice(Number(this.getAttribute('data-new-remove')), 1);
+        syncPicker();
+        renderGallery();
+      });
+      ['dragenter', 'dragover'].forEach(function (evt) {
+        uploader.addEventListener(evt, function (e) { e.preventDefault(); uploader.classList.add('is-drag'); });
+      });
+      ['dragleave', 'drop'].forEach(function (evt) {
+        uploader.addEventListener(evt, function (e) { e.preventDefault(); uploader.classList.remove('is-drag'); });
+      });
+      uploader.addEventListener('drop', function (e) {
+        if (!e.dataTransfer || !e.dataTransfer.files.length) return;
+        addFiles(e.dataTransfer.files);
       });
 
       function resetForm() {
@@ -361,7 +420,10 @@
         errBox.classList.remove('show');
         errBox.textContent = '';
         showImage(null);
-        renderImages([]);
+        currentImages = [];
+        newFiles = [];
+        syncPicker();
+        renderGallery();
         paintPreview();
       }
       function openAdd() {
@@ -391,7 +453,8 @@
         document.getElementById('pSizes').value = p.sizes_text || '';
         document.getElementById('pMaterials').value = p.materials_text || '';
         $('#pFeatured').prop('checked', !!p.featured);
-        renderImages(p.images || []);
+        currentImages = (p.images || []).slice();
+        renderGallery();
         if (p.image_url) { showImage(p.image_url); }
         paintPreview();
         modal.classList.add('open');
