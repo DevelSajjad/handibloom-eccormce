@@ -138,8 +138,6 @@
 
         <ul class="pdp-trust">
           <li><svg aria-hidden="true"><use href="#i-leaf"/></svg>Handmade by {{ $product->maker->name }} in {{ $product->maker->city }}</li>
-          <li><svg aria-hidden="true"><use href="#i-shield"/></svg>Hypoallergenic · nickel &amp; lead free</li>
-          <li><svg aria-hidden="true"><use href="#i-return"/></svg>Free returns within 30 days</li>
         </ul>
       </div>
     </div>
@@ -289,6 +287,8 @@
       blurb: @json($product->blurb),
       productArt: @json($product->art),
       productTint: @json($product->tint),
+      image: @json($product->imageUrl()),
+      images: @json($product->images->map(fn ($image) => $image->imageUrl())->values()),
     };
     var GIFT = 60, MAX_QTY = 5;
     var state = {
@@ -304,43 +304,70 @@
     function money(n) { return '\u09F3' + Number(n).toLocaleString('en-IN'); }
 
     /* Gallery */
+    function galleryCount() { return (P.images && P.images.length) ? P.images.length : 4; }
+    function colorImageIndex() {
+      if (!(P.images && P.images.length)) return -1;
+      var i = P.colors.findIndex(function (c) { return c.name === state.color; });
+      if (i < 0) return -1;
+      return i % P.images.length;
+    }
     function slideMarkup(i, art, tint) {
+      if (P.images && P.images.length) {
+        var ci = P.colors[i] ? P.colors[i].name : '';
+        var cap = ci ? '<span class="gv-tag">' + ci + '</span>' : '';
+        return '<figure class="gview" data-view="' + i + '"><img class="gv-photo" src="' + P.images[i] + '" alt="' + P.productArt + '" />' + cap + '</figure>';
+      }
+      if (i === 0 && P.image) return '<figure class="gview" data-view="0"><img class="gv-photo" src="' + P.image + '" alt="' + P.productArt + '" /></figure>';
       if (i === 0) return '<figure class="gview" data-view="0"><div class="gv-book"></div><svg class="gv-art" viewBox="0 0 240 268" preserveAspectRatio="xMidYMid meet"><use href="#' + art + '"/></svg></figure>';
       if (i === 1) return '<figure class="gview" data-view="1"><div class="gv-closeup" style="background:' + tint + '"></div><svg class="gv-zoom" viewBox="0 0 240 268"><use href="#' + art + '"/></svg><span class="gv-tag">Close up · 2×</span></figure>';
       if (i === 2) return '<figure class="gview" data-view="2" style="background:#F7EDDF"><svg class="gv-linen" viewBox="0 0 200 200" preserveAspectRatio="none"><use href="#art-linen"/></svg><svg class="gv-art" viewBox="0 0 240 268" preserveAspectRatio="xMidYMid meet"><use href="#' + art + '"/></svg></figure>';
       return '<figure class="gview" data-view="3"><div class="gv-box" style="background:' + tint + '"></div><svg class="gv-art" viewBox="0 0 200 200" preserveAspectRatio="xMidYMid meet"><use href="#art-box"/></svg><span class="gv-tag">Gift-ready packaging</span></figure>';
     }
     function thumbMarkup(i, art, tint) {
+      if (P.images && P.images.length) {
+        return '<button type="button" class="thumb" data-thumb="' + i + '" aria-current="' + (i === 0) + '" aria-label="Show photo ' + (i + 1) + '"><span class="thumb-inner"><img class="thumb-photo" src="' + P.images[i] + '" alt="" /></span></button>';
+      }
       var label = ['On the studio book', 'Close up', 'On linen', 'Gift box'][i];
       return '<button type="button" class="thumb" data-thumb="' + i + '" aria-current="' + (i === 0) + '" aria-label="Show photo ' + (i + 1) + ': ' + label + '">'
         + '<span class="thumb-inner" style="background:' + (i === 2 ? '#F7EDDF' : tint) + '"><svg viewBox="0 0 240 268" aria-hidden="true"><use href="#' + (i === 3 ? 'art-box' : art) + '"/></svg></span></button>';
     }
     function paintGallery() {
-      $('#gallery').html([0, 1, 2, 3].map(function (i) { return slideMarkup(i, state.art, state.tint); }).join(''));
-      $('#thumbs').html([0, 1, 2, 3].map(function (i) { return thumbMarkup(i, state.art, state.tint); }).join(''));
+      var count = galleryCount(), indexes = [];
+      for (var i = 0; i < count; i++) { indexes.push(i); }
+      $('#gal-total').text(count);
+      $('#gallery').html(indexes.map(function (i) { return slideMarkup(i, state.art, state.tint); }).join(''));
+      $('#thumbs').html(indexes.map(function (i) { return thumbMarkup(i, state.art, state.tint); }).join(''));
       show(0);
     }
     function show(i) {
-      state.view = (i + 4) % 4;
+      var count = galleryCount();
+      state.view = ((i % count) + count) % count;
       $('.gview').removeClass('is-active').attr('aria-hidden', 'true');
       $('.gview[data-view="' + state.view + '"]').addClass('is-active').removeAttr('aria-hidden');
       $('[data-thumb]').attr('aria-current', 'false');
       $('[data-thumb="' + state.view + '"]').attr('aria-current', 'true');
       $('#gal-index').text(state.view + 1);
     }
-    $('#thumbs').on('click', '[data-thumb]', function () { show(Number($(this).data('thumb'))); });
-    $('#gal-prev').on('click', function () { show(state.view - 1); });
-    $('#gal-next').on('click', function () { show(state.view + 1); });
+    function syncColourFromView() {
+      if (!(P.images && P.images.length)) return;
+      var c = P.colors[state.view % P.colors.length];
+      if (!c || c.soldout || c.name === state.color) return;
+      state.color = c.name; state.art = c.art; state.tint = c.tint;
+      paintSwatches();
+    }
+    $('#thumbs').on('click', '[data-thumb]', function () { show(Number($(this).data('thumb'))); syncColourFromView(); });
+    $('#gal-prev').on('click', function () { show(state.view - 1); syncColourFromView(); });
+    $('#gal-next').on('click', function () { show(state.view + 1); syncColourFromView(); });
     $('#gallery').on('keydown', function (e) {
-      if (e.key === 'ArrowLeft') { e.preventDefault(); show(state.view - 1); }
-      if (e.key === 'ArrowRight') { e.preventDefault(); show(state.view + 1); }
+      if (e.key === 'ArrowLeft') { e.preventDefault(); show(state.view - 1); syncColourFromView(); }
+      if (e.key === 'ArrowRight') { e.preventDefault(); show(state.view + 1); syncColourFromView(); }
     });
     var touchX = null;
     $('#gallery').on('touchstart', function (e) { touchX = e.originalEvent.changedTouches[0].clientX; });
     $('#gallery').on('touchend', function (e) {
       if (touchX === null) return;
       var dx = e.originalEvent.changedTouches[0].clientX - touchX;
-      if (Math.abs(dx) > 42) show(state.view + (dx < 0 ? 1 : -1));
+      if (Math.abs(dx) > 42) { show(state.view + (dx < 0 ? 1 : -1)); syncColourFromView(); }
       touchX = null;
     });
 
@@ -361,7 +388,9 @@
       var name = $(this).data('color');
       var c = P.colors.filter(function (x) { return x.name === name; })[0];
       state.color = name; state.art = c.art; state.tint = c.tint;
-      paintSwatches(); paintGallery();
+      paintSwatches();
+      var imgIndex = colorImageIndex();
+      if (imgIndex >= 0) { show(imgIndex); } else { paintGallery(); }
     });
 
     /* Sizes */
@@ -559,6 +588,8 @@
 
     /* Boot */
     paintSwatches(); paintSizes(); paintGallery(); paintTotal(); renderReviews(); recompute();
+    var bootImg = colorImageIndex();
+    if (bootImg > 0) { show(bootImg); }
     setTimeout(function () { $('.bar-fill').each(function () { $(this).css('width', $(this).data('width')); }); }, 200);
   });
 </script>

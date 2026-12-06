@@ -10,7 +10,7 @@ class ProductController extends Controller
 {
     public function show(Product $product)
     {
-        $product->load('category', 'maker', 'reviews');
+        $product->load('category', 'maker', 'reviews', 'images');
 
         $related = Product::with('category', 'maker')
             ->where('id', '!=', $product->id)
@@ -46,7 +46,7 @@ class ProductController extends Controller
                 [1, (int) round($product->reviews_count * 0.01)],
             ];
 
-        $reviewData = $product->reviews->map(fn ($r) => [
+        $reviewData = $product->reviews()->latest()->latest('id')->get()->map(fn ($r) => [
             'name' => $r->name,
             'initials' => $r->initials,
             'stars' => $r->stars,

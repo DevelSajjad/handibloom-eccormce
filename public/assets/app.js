@@ -157,7 +157,7 @@
       + '<article class="product-card" data-id="' + p.id + '">'
       +   '<div class="pc-media" style="background:' + p.tint + '">'
       +     '<a href="product.html?id=' + p.id + '" aria-label="View ' + p.name + '">'
-      +       '<svg aria-hidden="true" viewBox="0 0 200 200"><use href="#' + p.art + '"/></svg>'
+      +       (p.image ? '<img class="pc-photo" src="' + p.image + '" alt="' + p.name + '" loading="lazy" />' : '<svg aria-hidden="true" viewBox="0 0 200 200"><use href="#' + p.art + '"/></svg>')
       +     '</a>'
       +     badge
       +     '<button type="button" class="pc-heart' + (on ? ' is-on' : '') + '" data-wish="' + p.id + '" aria-pressed="' + on + '" aria-label="' + (on ? 'Remove ' + p.name + ' from wishlist' : 'Save ' + p.name + ' to wishlist') + '">'

@@ -200,6 +200,35 @@ body.is-collapsed .main { margin-left: calc(var(--sidebar-w-collapsed) + (var(--
   white-space: nowrap;
 }
 
+/* collapsible group header */
+.nav-title--toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  padding: 4px 12px 8px;
+  margin: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  transition: color 0.16s ease;
+}
+.nav-title--toggle:hover { color: var(--ink-3); }
+.nav-caret { transition: transform 0.25s var(--ease); color: var(--muted); }
+.nav-group--collapsible[data-collapsed="false"] .nav-caret { transform: rotate(180deg); }
+.nav-sub {
+  overflow: hidden;
+  max-height: 1400px;
+  opacity: 1;
+  transition: max-height 0.3s var(--ease), opacity 0.2s ease;
+}
+.nav-group--collapsible[data-collapsed="true"] .nav-sub {
+  max-height: 0;
+  opacity: 0;
+}
+body.is-collapsed .nav-group--collapsible[data-collapsed="true"] .nav-sub { max-height: 1400px; opacity: 1; }
+
 .nav-item {
   position: relative;
   display: flex;

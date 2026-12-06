@@ -30,8 +30,8 @@
           @foreach ($lines as $line)
             @php $product = $line['product']; $item = $line['item']; @endphp
             <div class="cart-row" data-key="{{ $line['key'] }}">
-              <a href="{{ route('product.show', $product) }}" class="cart-thumb" style="background:{{ $product->tint }}" aria-label="View {{ $product->name }}">
-                <svg aria-hidden="true" viewBox="0 0 200 200"><use href="#{{ $product->art }}"/></svg></a>
+              <a href="{{ route('product.show', $product) }}" class="cart-thumb" aria-label="View {{ $product->name }}">
+                @include('partials.line-thumb', ['product' => $product, 'variant' => $item['variant']])</a>
               <div>
                 <p class="cart-name"><a href="{{ route('product.show', $product) }}">{{ $product->name }}</a></p>
                 <p class="cart-variant">{{ $item['variant'] }}</p>
@@ -39,10 +39,10 @@
                 <p class="cart-unit">{{ money($product->price) }} each</p>
               </div>
               <div class="cart-qty">
-                <div class="qty" style="height:36px">
-                  <button type="button" class="js-qty-dec" data-key="{{ $line['key'] }}" style="height:36px;width:36px" aria-label="Decrease quantity of {{ $product->name }}"><svg style="height:11px;width:11px" aria-hidden="true"><use href="#i-minus"/></svg></button>
-                  <output style="font-size:12px">{{ $item['qty'] }}</output>
-                  <button type="button" class="js-qty-inc" data-key="{{ $line['key'] }}" style="height:36px;width:36px" aria-label="Increase quantity of {{ $product->name }}"><svg style="height:11px;width:11px" aria-hidden="true"><use href="#i-plus"/></svg></button>
+                <div class="qty" style="height:40px">
+                  <button type="button" class="js-qty-dec" data-key="{{ $line['key'] }}" style="height:40px;width:38px" aria-label="Decrease quantity of {{ $product->name }}"><svg style="height:12px;width:12px" aria-hidden="true"><use href="#i-minus"/></svg></button>
+                  <output class="qty-value">{{ $item['qty'] }}</output>
+                  <button type="button" class="js-qty-inc" data-key="{{ $line['key'] }}" style="height:40px;width:38px" aria-label="Increase quantity of {{ $product->name }}"><svg style="height:12px;width:12px" aria-hidden="true"><use href="#i-plus"/></svg></button>
                 </div>
               </div>
               <p class="cart-line-total">{{ money($line['line_total']) }}</p>

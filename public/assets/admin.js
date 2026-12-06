@@ -418,6 +418,15 @@
       document.body.classList.toggle('is-collapsed');
     });
 
+    // collapsible settings group
+    var settingsToggle = document.getElementById('settingsToggle');
+    if (settingsToggle) settingsToggle.addEventListener('click', function () {
+      var group = settingsToggle.closest('.nav-group--collapsible');
+      var collapsed = group.getAttribute('data-collapsed') !== 'true';
+      group.setAttribute('data-collapsed', collapsed ? 'true' : 'false');
+      settingsToggle.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
+    });
+
     // collapsed-rail tooltip (avoids clipping inside the sidebar)
     var railTip = document.createElement('div');
     railTip.className = 'rail-tip';

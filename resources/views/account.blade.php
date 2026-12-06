@@ -82,7 +82,9 @@
             @if ($wishlistProducts->count())
               @foreach ($wishlistProducts as $p)
                 <div class="order-mini" style="align-items:center">
-                  <span class="order-mini-thumb" style="background:{{ $p->tint }}"><svg aria-hidden="true" viewBox="0 0 200 200"><use href="#{{ $p->art }}"/></svg></span>
+                  <span class="order-mini-thumb">
+                    @include('partials.line-thumb', ['product' => $p])
+                  </span>
                   <div style="min-width:0;flex:1">
                     <p class="order-mini-name"><a href="{{ route('product.show', $p) }}">{{ $p->name }}</a></p>
                     <p class="order-mini-variant">{{ money($p->price) }}</p>
