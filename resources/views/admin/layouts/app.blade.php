@@ -1,20 +1,25 @@
 @php
+  $openOrders = \App\Models\Order::whereNotIn('status', \App\Models\Order::CLOSED_STATUSES)->count();
+
   $nav = [
     'Workspace' => [
       ['label' => 'Overview', 'icon' => 'grid', 'route' => 'admin.dashboard', 'badge' => null],
-      ['label' => 'Orders', 'icon' => 'receipt', 'route' => null, 'badge' => '12'],
+      ['label' => 'Orders', 'icon' => 'receipt', 'route' => 'admin.orders', 'badge' => $openOrders ?: null],
       ['label' => 'Products', 'icon' => 'tag', 'route' => 'admin.products', 'badge' => null],
       ['label' => 'Categories', 'icon' => 'folder', 'route' => 'admin.categories', 'badge' => null],
-      ['label' => 'Customers', 'icon' => 'users', 'route' => null, 'badge' => null],
+      ['label' => 'Customers', 'icon' => 'users', 'route' => 'admin.customers', 'badge' => null],
       ['label' => 'Promos', 'icon' => 'ticket', 'route' => 'admin.promos', 'badge' => null],
     ],
     'Studio' => [
       ['label' => 'Collections', 'icon' => 'layers', 'route' => null, 'badge' => null],
       ['label' => 'Slider', 'icon' => 'image', 'route' => 'admin.sliders', 'badge' => null],
+      ['label' => 'Home Décor', 'icon' => 'sparkles', 'route' => 'admin.homePromos', 'badge' => null],
+      ['label' => 'Real Moments', 'icon' => 'camera', 'route' => 'admin.gallery', 'badge' => null],
       ['label' => 'Makers', 'icon' => 'palette', 'route' => 'admin.makers', 'badge' => null],
       ['label' => 'Reviews', 'icon' => 'star', 'route' => 'admin.reviews', 'badge' => null],
     ],
     'Settings' => [
+      ['label' => 'Website', 'icon' => 'globe', 'route' => 'admin.settings.website', 'badge' => null],
       ['label' => 'Delivery', 'icon' => 'truck', 'route' => 'admin.settings.delivery', 'badge' => null],
       ['label' => 'Users', 'icon' => 'users', 'route' => 'admin.settings.users', 'badge' => null],
       ['label' => 'Roles & Permissions', 'icon' => 'shield', 'route' => 'admin.settings.roles', 'badge' => null],
@@ -119,6 +124,15 @@
                     @break
                   @case('truck')
                     <path d="M1 6h13v11H3l-2-4Z"/><path d="M14 9h4l3 4v4h-7z"/><circle cx="6" cy="17" r="1.6"/><circle cx="17" cy="17" r="1.6"/>
+                    @break
+                  @case('sparkles')
+                    <path d="m12 3 1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8Z"/><path d="M19 15l.9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9Z"/>
+                    @break
+                  @case('camera')
+                    <path d="M3 8a2 2 0 0 1 2-2h2l1.5-2h7l1.5 2h2a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/><circle cx="12" cy="13" r="3.2"/>
+                    @break
+                  @case('globe')
+                    <circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 3 3.5 6 3.5 9s-1 6-3.5 9c-2.5-3-3.5-6-3.5-9s1-6 3.5-9"/>
                     @break
                 @endswitch
               </svg>

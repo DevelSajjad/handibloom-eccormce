@@ -75,7 +75,7 @@ class PageController extends Controller
             ['q' => 'Do you ship outside India?', 'a' => 'Not yet. Customs paperwork and the drying times do not mix well. We are working on it for 2027.'],
         ];
 
-        return view('contact', compact('topics', 'faq'));
+        return view('contact', compact('topics', 'faq') + ['site' => \App\Models\SiteSetting::current()]);
     }
 
     public function contactSubmit(Request $request)

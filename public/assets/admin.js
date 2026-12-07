@@ -39,26 +39,32 @@
     return Math.round(n).toLocaleString('en-IN');
   }
 
-  /* ---------- data ---------- */
-  var CHART = {
+  /* ---------- data ----------
+     Real figures come from the server in window.__CHART__ / __DONUT__ / __SPARK__.
+     The literals below are only a fallback for the static demo shell. */
+  var SERVER_CHART = window.__CHART__ || null;
+  var SERVER_DONUT = window.__DONUT__ || null;
+  var SERVER_SPARK = window.__SPARK__ || null;
+
+  var CHART = SERVER_CHART || {
     '7D': {
       labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
       rev: [18, 24, 20, 32, 28, 42, 52],
       ord: [12, 17, 14, 22, 20, 29, 35]
     },
     '30D': {
-      labels: ['May 5', 'May 8', 'May 12', 'May 15', 'May 19', 'May 22', 'May 26', 'May 29', 'Jun 1', 'Jun 3'],
+      labels: ['Jan 1', 'Jan 4', 'Jan 8', 'Jan 11', 'Jan 15', 'Jan 18', 'Jan 22', 'Jan 25', 'Jan 29', 'Feb 1'],
       rev: [22, 30, 26, 38, 34, 46, 41, 55, 50, 62],
       ord: [14, 19, 16, 25, 22, 31, 28, 37, 34, 42]
     },
     '90D': {
-      labels: ['Mar', 'Mar', 'Apr', 'Apr', 'Apr', 'May', 'May', 'May', 'Jun'],
+      labels: ['Month 1', 'Month 2', 'Month 3', 'Month 4', 'Month 5', 'Month 6', 'Month 7', 'Month 8', 'Month 9'],
       rev: [12, 18, 16, 26, 24, 34, 40, 48, 58],
       ord: [9, 13, 12, 18, 17, 24, 28, 33, 40]
     }
   };
 
-  var DONUT = [
+  var DONUT = SERVER_DONUT && SERVER_DONUT.length ? SERVER_DONUT : [
     { label: 'Jewelry', pct: 38, amt: '৳3.19L', color: '#C4705B' },
     { label: 'Home Décor', pct: 27, amt: '৳2.27L', color: '#7E9583' },
     { label: 'Candles', pct: 21, amt: '৳1.76L', color: '#E4BD72' },
@@ -171,7 +177,7 @@
       tip.style.left = left + 'px';
       tip.style.top = top + 'px';
       tip.innerHTML = '<b>' + D.labels[i] + '</b><br><span class="t-rev">Revenue ৳' +
-        formatINR(D.rev[i] * 1000) + '</span><br><span class="t-ord">' + D.ord[i] + ' orders</span>';
+        formatINR(D.rev[i]) + '</span><br><span class="t-ord">' + D.ord[i] + ' orders</span>';
       tip.classList.add('show');
     });
 
@@ -182,7 +188,8 @@
   function renderHeroSpark() {
     var host = document.getElementById('heroSpark');
     if (!host) return;
-    var values = [8, 12, 10, 16, 14, 20, 18, 26, 24, 31, 28, 40];
+    var values = (SERVER_SPARK && SERVER_SPARK.length) ? SERVER_SPARK.slice() : [8, 12, 10, 16, 14, 20, 18, 26, 24, 31, 28, 40];
+    if (values.length < 2) values = [0, 0];
     var W = 320, H = 84, pad = 8;
     var svg = svgEl('svg', { viewBox: '0 0 ' + W + ' ' + H, preserveAspectRatio: 'none' });
 
@@ -193,7 +200,7 @@
     defs.appendChild(ag);
     svg.appendChild(defs);
 
-    var max = Math.max.apply(null, values) * 1.1;
+    var max = Math.max.apply(null, values) || 1;
     var n = values.length;
     var pts = values.map(function (v, i) {
       return { x: (W - 2 * pad) * i / (n - 1) + pad, y: H - pad - (v / max) * (H - 2 * pad) };

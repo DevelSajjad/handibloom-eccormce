@@ -20,8 +20,8 @@ class OrderController extends Controller
     public function confirmation(?string $orderNumber = null)
     {
         $order = $orderNumber
-            ? Order::with('items')->where('order_number', $orderNumber)->first()
-            : Order::with('items')->latest('id')->first();
+            ? Order::with('items.product.images')->where('order_number', $orderNumber)->first()
+            : Order::with('items.product.images')->latest('id')->first();
 
         if (! $order) {
             return view('order-confirmation', ['order' => null, 'recs' => collect()]);
@@ -41,7 +41,7 @@ class OrderController extends Controller
     public function track()
     {
         return view('track', [
-            'orders' => Order::with('items')->latest('id')->get(),
+            'orders' => Order::with('items.product.images')->latest('id')->get(),
             'steps' => self::STEPS,
             'statusLabels' => self::STATUS_LABEL,
             'statusClasses' => self::STATUS_CLASS,

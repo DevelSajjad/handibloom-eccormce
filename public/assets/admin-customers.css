@@ -1,0 +1,121 @@
+/* ==========================================================================
+   HandiBloom — Admin Customers
+   ========================================================================== */
+
+.cust-page .stat-strip { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+@media (max-width: 1180px) { .cust-page .stat-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 640px) { .cust-page .stat-strip { grid-template-columns: 1fr; } }
+
+.cust-page .dataTables_wrapper table.dataTable tbody td { font-size: 14px; padding-block: 15px; }
+.cust-page .dataTables_wrapper table.dataTable thead th { font-size: 10.5px; }
+.cust-page tbody tr { cursor: default; }
+.cust-page tbody tr:hover { background: #FDFAF6; }
+.cust-page .count-pill { min-width: 32px; height: 26px; font-size: 12px; }
+.cust-page .om-money { font-weight: 600; color: var(--ink); }
+.cust-page .placed-when { display: block; font-size: 13px; font-weight: 500; color: var(--ink); white-space: nowrap; }
+.cust-page .cell-sub { display: block; font-size: 12px; color: var(--muted-2); margin-top: 2px; }
+
+/* ---------- customer cell ---------- */
+.cu { display: flex; align-items: flex-start; gap: 12px; min-width: 0; }
+.cu-ava {
+  display: grid; place-items: center; flex: none;
+  height: 38px; width: 38px; border-radius: 12px;
+  background: linear-gradient(150deg, #F3E3D7, #E7D0BE);
+  color: #6B5344; font-size: 12.5px; font-weight: 700; letter-spacing: 0.03em;
+  box-shadow: inset 0 0 0 1px rgba(34, 48, 43, 0.06);
+}
+.cu-body { min-width: 0; display: flex; flex-direction: column; gap: 5px; }
+.cu-name { font-size: 14px; font-weight: 600; color: var(--ink); line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cu-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; min-width: 0; }
+
+.chip {
+  display: inline-flex; align-items: center; gap: 4px;
+  max-width: 100%; padding: 2px 2px 2px 8px;
+  border-radius: 8px; border: 1px solid transparent;
+  line-height: 1.4; white-space: nowrap;
+  transition: border-color 0.16s ease;
+}
+.chip--num { background: #FBF5F0; border-color: #F0E4D8; color: var(--ink-3, #4A5A54); }
+.chip--phone { background: #F2F5F1; border-color: #E1E9DE; color: var(--sagedeep); }
+.chip-glyph { flex: none; opacity: 0.75; }
+.chip-text {
+  font-size: 11.5px; font-weight: 500;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  max-width: 190px;
+}
+.chip--phone .chip-text { font-variant-numeric: tabular-nums; letter-spacing: 0.03em; font-weight: 600; }
+
+.copy-btn {
+  display: inline-flex; align-items: center; justify-content: center;
+  height: 20px; width: 20px; padding: 0; border: 0; border-radius: 5px;
+  background: transparent; color: currentColor; opacity: 0.5;
+  cursor: pointer; transition: opacity 0.15s ease, background-color 0.15s ease;
+}
+.chip:hover .copy-btn { opacity: 0.85; }
+.copy-btn:hover { opacity: 1; background: rgba(34, 48, 43, 0.08); }
+.copy-btn.is-copied { color: var(--sagedeep); opacity: 1; }
+.copy-btn svg { flex: none; pointer-events: none; }
+
+/* ---------- bulk status ---------- */
+.bulk-status {
+  height: 38px; padding: 0 34px 0 12px;
+  border: 1px solid var(--line-2); border-radius: 10px; background: #fff;
+  font-size: 12.5px; color: var(--ink); appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%238B857D' stroke-width='2'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat; background-position: right 12px center;
+  cursor: pointer; transition: border-color 0.16s ease;
+}
+.bulk-status:hover:not(:disabled) { border-color: var(--clay); }
+.bulk-status:disabled { opacity: 0.5; cursor: not-allowed; }
+
+/* ---------- modal ---------- */
+.modal-card--customer { max-width: 720px; }
+.cust-modal-head { align-items: center; padding: 20px 24px 16px; }
+.cm-head { display: flex; align-items: center; gap: 14px; min-width: 0; }
+.cm-avatar {
+  display: grid; place-items: center; flex: none;
+  height: 46px; width: 46px; border-radius: 14px;
+  background: linear-gradient(150deg, #F3E3D7, #E7D0BE);
+  color: #6B5344; font-size: 15px; font-weight: 700; letter-spacing: 0.03em;
+}
+.cust-modal-head h3 { font-size: 19px; margin: 0; }
+.cust-modal-head p { font-size: 12.5px; color: var(--muted); margin-top: 3px; }
+
+.cust-edit-body { padding: 22px 24px; }
+.cust-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px 18px; }
+.cust-grid .span-2 { grid-column: 1 / -1; }
+
+.cust-page .fld { display: flex; flex-direction: column; gap: 7px; }
+.cust-page .fld > span { font-size: 13px; font-weight: 600; color: var(--ink-3, #4A5A54); }
+.cust-page .fld > span small { font-weight: 400; color: var(--muted-2); }
+.cust-page .fld input {
+  width: 100%; height: 48px; padding: 0 14px;
+  border: 1px solid var(--line-2); border-radius: 11px; background: #fff;
+  font-size: 14px; color: var(--ink); font-family: inherit;
+  transition: border-color 0.16s ease, box-shadow 0.16s ease;
+}
+.cust-page .fld input:focus { outline: none; border-color: var(--clay); box-shadow: 0 0 0 3px rgba(203, 145, 130, 0.16); }
+.cust-page .fld .hint-box { font-size: 11.5px; line-height: 1.5; color: var(--muted-2); font-weight: 400; }
+
+/* status picker */
+.status-picker { display: flex; gap: 8px; flex-wrap: wrap; }
+.status-opt {
+  display: inline-flex; align-items: center; justify-content: center;
+  height: 44px; padding: 0 18px; border-radius: 11px;
+  border: 1.5px solid var(--line-2); background: #fff;
+  font-size: 13.5px; font-weight: 500; color: var(--ink-3, #4A5A54);
+  cursor: pointer; transition: border-color 0.16s ease, background-color 0.16s ease, color 0.16s ease;
+}
+.status-opt input { position: absolute; opacity: 0; width: 1px; height: 1px; pointer-events: none; }
+.status-opt:hover { border-color: var(--clay); }
+.status-opt.is-checked { border-color: var(--ink); background: var(--ink); color: var(--cream); }
+.status-opt:has(input:focus-visible) { outline: 2px solid var(--terra); outline-offset: 2px; }
+
+.cust-page .modal-foot { padding: 16px 24px; }
+.cust-page .modal-foot .btn { height: 46px; padding-inline: 22px; font-size: 13px; }
+
+@media (max-width: 640px) {
+  .cust-grid { grid-template-columns: 1fr; }
+  .cust-modal-head, .cust-edit-body, .cust-page .modal-foot { padding-inline: 18px; }
+  .status-opt { flex: 1; }
+}

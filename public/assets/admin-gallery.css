@@ -1,0 +1,96 @@
+/* ==========================================================================
+   HandiBloom — Admin Real Moments gallery
+   ========================================================================== */
+
+.gallery-page .stat-strip { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+@media (max-width: 640px) { .gallery-page .stat-strip { grid-template-columns: 1fr; } }
+.gallery-page tbody tr { cursor: default; }
+.gallery-page tbody tr:hover { background: #FDFAF6; }
+.gallery-page .count-pill { min-width: 32px; height: 26px; font-size: 12px; }
+.gallery-page .cell-sub { display: block; font-size: 12px; color: var(--muted-2); margin-top: 2px; }
+
+/* preview cell */
+.g-cell { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.g-thumb {
+  display: grid; place-items: center; flex: none;
+  height: 54px; width: 54px; border-radius: 11px; overflow: hidden;
+  border: 1px solid var(--line);
+}
+.g-thumb img { height: 100%; width: 100%; object-fit: cover; display: block; }
+.g-art { display: grid; place-items: center; height: 100%; width: 100%; }
+.g-art svg { height: 82%; width: 82%; }
+.g-body { min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.g-caption {
+  font-size: 14px; font-weight: 600; color: var(--ink); line-height: 1.35;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+
+/* modal */
+.modal-card--moment { max-width: 800px; }
+.gallery-page .modal-head { padding: 22px 26px 18px; }
+.gallery-page .modal-head h3 { font-size: 21px; }
+.gallery-page .modal-head p { font-size: 13px; margin-top: 4px; }
+.moment-edit-body { padding: 22px 26px; }
+
+.moment-layout { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 24px; }
+@media (max-width: 720px) { .moment-layout { grid-template-columns: 1fr; gap: 18px; } }
+
+.moment-form-col { display: flex; flex-direction: column; gap: 14px; }
+.moment-two { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+@media (max-width: 560px) { .moment-two { grid-template-columns: 1fr; } }
+
+.gallery-page .fld { display: flex; flex-direction: column; gap: 7px; }
+.gallery-page .fld > span { font-size: 13px; font-weight: 600; color: var(--ink-3, #4A5A54); }
+.gallery-page .fld > span small { font-weight: 400; color: var(--muted-2); }
+.gallery-page .fld input,
+.gallery-page .fld select {
+  width: 100%; height: 48px; padding: 0 14px;
+  border: 1px solid var(--line-2); border-radius: 11px; background: #fff;
+  font-size: 14px; color: var(--ink); font-family: inherit;
+  transition: border-color 0.16s ease, box-shadow 0.16s ease;
+}
+.gallery-page .fld select {
+  appearance: none; padding-inline-end: 38px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%238B857D' stroke-width='2'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat; background-position: right 14px center;
+}
+.gallery-page .fld input:focus,
+.gallery-page .fld select:focus { outline: none; border-color: var(--clay); box-shadow: 0 0 0 3px rgba(203, 145, 130, 0.16); }
+
+.moment-toggle { display: inline-flex; align-items: center; gap: 10px; font-size: 13.5px; color: var(--ink-3, #4A5A54); }
+
+/* photo dropzone */
+.moment-side-col { display: flex; flex-direction: column; gap: 9px; }
+.side-label { font-size: 13px; font-weight: 600; color: var(--ink-3, #4A5A54); }
+.moment-drop {
+  position: relative; display: grid; place-items: center;
+  width: 100%; height: 210px;
+  border: 1.5px dashed var(--line-2); border-radius: 14px;
+  background: #FCFAF6; overflow: hidden; cursor: pointer;
+  transition: border-color 0.18s ease, background-color 0.18s ease;
+}
+.moment-drop:hover, .moment-drop.is-dragging { border-color: var(--clay); background: #FBF3EE; }
+.moment-drop.has-image { border-style: solid; }
+.moment-empty {
+  display: flex; flex-direction: column; align-items: center; gap: 8px;
+  padding: 16px; text-align: center; color: var(--muted);
+  font-size: 12.5px; line-height: 1.5;
+}
+.moment-empty svg { color: var(--clay); }
+.moment-browse {
+  border: 0; background: none; padding: 0; color: var(--terra-deep);
+  font: inherit; font-weight: 600; text-decoration: underline; text-underline-offset: 2px; cursor: pointer;
+}
+.moment-img { height: 100%; width: 100%; object-fit: cover; display: block; }
+.moment-clear {
+  position: absolute; top: 8px; inset-inline-end: 8px;
+  display: grid; place-items: center; height: 26px; width: 26px;
+  border-radius: 999px; border: 0; cursor: pointer;
+  background: rgba(34, 48, 43, 0.72); color: #FFF6EE;
+}
+.moment-clear:hover { background: var(--terra-deep); }
+.moment-hint, .moment-note { font-size: 11.5px; line-height: 1.55; color: var(--muted-2); margin: 0; }
+.moment-note { font-style: italic; }
+
+.gallery-page .modal-foot { padding: 16px 26px; }
+.gallery-page .modal-foot .btn { height: 46px; padding-inline: 22px; font-size: 13px; }
