@@ -25,6 +25,8 @@ class OrderController extends Controller
                 'today' => Order::whereDate('placed_at', today())->count(),
             ],
             'statuses' => Order::STATUSES,
+            'courierReady' => (bool) \App\Models\Courier::preferred()?->ready(),
+            'courierName' => optional(\App\Models\Courier::preferred())->name,
         ]);
     }
 
@@ -45,12 +47,13 @@ class OrderController extends Controller
             ->addColumn('customer', fn (Order $o) => $this->customerCell($o))
             ->addColumn('pieces', fn (Order $o) => $o->items_count)
             ->addColumn('status_label', fn (Order $o) => $this->statusPill($o))
+            ->addColumn('courier', fn (Order $o) => $this->courierCell($o))
             ->addColumn('placed', fn (Order $o) => $o->placed_at
                 ? '<span class="placed-when">'.e($o->placed_at->format('d M Y')).'</span>'
                     .'<span class="cell-sub">'.e($o->placed_at->format('H:i')).'</span>'
                 : '<span class="cell-sub">—</span>')
             ->addColumn('action', fn (Order $o) => $this->actions($o))
-            ->rawColumns(['customer', 'status_label', 'placed', 'action'])
+            ->rawColumns(['customer', 'status_label', 'courier', 'placed', 'action'])
             ->toJson();
     }
 
@@ -76,6 +79,14 @@ class OrderController extends Controller
             'payment_method' => $order->payment_method,
             'tracking_number' => $order->tracking_number,
             'admin_note' => $order->admin_note,
+            'courier' => [
+                'sent' => $order->hasConsignment(),
+                'consignment_id' => $order->steadfast_consignment_id,
+                'tracking_code' => $order->steadfast_tracking_code,
+                'status' => $order->steadfast_status,
+                'status_label' => $order->steadfastStatusLabel(),
+                'sent_at' => optional($order->steadfast_sent_at)->format('d M Y, H:i'),
+            ],
             'totals' => [
                 'subtotal' => $order->subtotal,
                 'discount' => $order->discount,
@@ -252,6 +263,27 @@ class OrderController extends Controller
     protected function statusPill(Order $o): string
     {
         return '<span class="pill '.$o->statusClass().'">'.e($o->statusLabel()).'</span>';
+    }
+
+    /** The SteadFast consignment, or a dash when it has not been sent. */
+    protected function courierCell(Order $o): string
+    {
+        if (! $o->hasConsignment()) {
+            return '<span class="courier-none">Not sent</span>';
+        }
+
+        $label = $o->steadfastStatusLabel();
+        $title = $o->steadfast_tracking_code
+            ? 'Tracking '.$o->steadfast_tracking_code
+            : 'Consignment #'.$o->steadfast_consignment_id;
+
+        return '<div class="courier-cell">'
+            .'<span class="courier-chip" title="'.e($title).'">'
+                .'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 6h13v11H3l-2-4Z"/><path d="M14 9h4l3 4v4h-7z"/><circle cx="6" cy="17" r="1.6"/><circle cx="17" cy="17" r="1.6"/></svg>'
+                .'#'.e($o->steadfast_consignment_id)
+            .'</span>'
+            .($label ? '<span class="cell-sub">'.e($label).'</span>' : '')
+            .'</div>';
     }
 
     protected function actions(Order $o): string

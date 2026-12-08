@@ -20,7 +20,8 @@
     ],
     'Settings' => [
       ['label' => 'Website', 'icon' => 'globe', 'route' => 'admin.settings.website', 'badge' => null],
-      ['label' => 'Delivery', 'icon' => 'truck', 'route' => 'admin.settings.delivery', 'badge' => null],
+      ['label' => 'Courier', 'icon' => 'truck', 'route' => 'admin.settings.courier', 'badge' => null],
+      ['label' => 'Delivery', 'icon' => 'box', 'route' => 'admin.settings.delivery', 'badge' => null],
       ['label' => 'Users', 'icon' => 'users', 'route' => 'admin.settings.users', 'badge' => null],
       ['label' => 'Roles & Permissions', 'icon' => 'shield', 'route' => 'admin.settings.roles', 'badge' => null],
     ],
@@ -133,6 +134,9 @@
                     @break
                   @case('globe')
                     <circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 3 3.5 6 3.5 9s-1 6-3.5 9c-2.5-3-3.5-6-3.5-9s1-6 3.5-9"/>
+                    @break
+                  @case('box')
+                    <path d="M21 8v8a2 2 0 0 1-1 1.7l-7 4a2 2 0 0 1-2 0l-7-4A2 2 0 0 1 3 16V8a2 2 0 0 1 1-1.7l7-4a2 2 0 0 1 2 0l7 4A2 2 0 0 1 21 8Z"/><path d="m3.3 7 8.7 5 8.7-5M12 22V12"/>
                     @break
                 @endswitch
               </svg>

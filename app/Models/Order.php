@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Str;
 
@@ -29,16 +30,51 @@ class Order extends Model
         'shipping_method', 'payment_method', 'subtotal', 'discount',
         'delivery', 'cod_fee', 'total', 'promo', 'status', 'placed_at',
         'tracking_number', 'admin_note', 'status_changed_at',
+        'steadfast_consignment_id', 'steadfast_tracking_code',
+        'steadfast_status', 'steadfast_sent_at', 'courier_id',
     ];
 
     protected $casts = [
         'placed_at' => 'datetime',
         'status_changed_at' => 'datetime',
+        'steadfast_sent_at' => 'datetime',
+        'steadfast_consignment_id' => 'integer',
     ];
+
+    /** Whether this order has been handed to SteadFast. */
+    public function hasConsignment(): bool
+    {
+        return (bool) $this->steadfast_consignment_id;
+    }
+
+    /** A human label for the SteadFast delivery status. */
+    public function steadfastStatusLabel(): ?string
+    {
+        return match ($this->steadfast_status) {
+            'in_review' => 'In review',
+            'pending' => 'In transit',
+            'hold' => 'On hold',
+            'delivered' => 'Delivered',
+            'partial_delivered' => 'Partially delivered',
+            'cancelled' => 'Cancelled by courier',
+            'delivered_approval_pending' => 'Delivered — approving',
+            'partial_delivered_approval_pending' => 'Partial — approving',
+            'cancelled_approval_pending' => 'Cancelled — approving',
+            'unknown' => 'Unknown',
+            null, '' => null,
+            default => Str::headline($this->steadfast_status),
+        };
+    }
 
     public function items(): HasMany
     {
         return $this->hasMany(OrderItem::class);
+    }
+
+    /** The courier account this order was handed to. */
+    public function courier(): BelongsTo
+    {
+        return $this->belongsTo(Courier::class);
     }
 
     public function getRouteKeyName(): string

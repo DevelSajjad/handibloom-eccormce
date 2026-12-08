@@ -69,6 +69,12 @@
             <p>Newest first. Select several to change status or delete.</p>
           </div>
           <div class="table-tools">
+            @if ($courierReady)
+              <button type="button" class="btn btn-ghost btn-sm" id="sendCourier" disabled title="Send the selected orders to {{ $courierName }}">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 6h13v11H3l-2-4Z"/><path d="M14 9h4l3 4v4h-7z"/><circle cx="6" cy="17" r="1.6"/><circle cx="17" cy="17" r="1.6"/></svg>
+                <span>Send to {{ $courierName }}</span>
+              </button>
+            @endif
             <select id="bulkStatus" class="bulk-status" disabled aria-label="Change status of selected orders">
               <option value="">Set status…</option>
               @foreach ($statuses as $key => $label)
@@ -93,6 +99,7 @@
               <th>Pieces</th>
               <th>Total</th>
               <th>Status</th>
+              <th>Courier</th>
               <th></th>
             </tr>
           </thead>
@@ -139,6 +146,31 @@
 
               <h4 class="om-label">Totals</h4>
               <div class="om-totals" id="omTotals"></div>
+
+              <div id="omCourierBox" hidden>
+                <h4 class="om-label">SteadFast consignment</h4>
+                <div class="om-courier">
+                  <div class="om-courier-row">
+                    <span class="om-courier-key">Consignment</span>
+                    <span class="om-courier-val" id="omConsignmentId">—</span>
+                  </div>
+                  <div class="om-courier-row">
+                    <span class="om-courier-key">Tracking code</span>
+                    <span class="om-courier-val" id="omTrackingCode">—</span>
+                  </div>
+                  <div class="om-courier-row">
+                    <span class="om-courier-key">Courier status</span>
+                    <span class="om-courier-val" id="omCourierStatus">—</span>
+                  </div>
+                  <div class="om-courier-row">
+                    <span class="om-courier-key">Sent</span>
+                    <span class="om-courier-val" id="omCourierSent">—</span>
+                  </div>
+                  <button type="button" class="btn btn-ghost btn-sm om-courier-refresh" id="omCourierRefresh">
+                    Refresh courier status
+                  </button>
+                </div>
+              </div>
             </div>
 
             <div class="om-col">
@@ -185,7 +217,9 @@
         status: @json(route('admin.orders.status', ['order' => '__NUM__'])),
         update: @json(route('admin.orders.update', ['order' => '__NUM__'])),
         bulkDelete: @json(route('admin.orders.bulkDestroy')),
-        bulkStatus: @json(route('admin.orders.bulkStatus'))
+        bulkStatus: @json(route('admin.orders.bulkStatus')),
+        courierSend: @json(route('admin.settings.courier.send')),
+        courierRefresh: @json(route('admin.settings.courier.refresh', ['order' => '__NUM__']))
       };
 
       var STAGES = @json($statuses);
@@ -225,6 +259,7 @@
               return '<span class="om-money">' + money(d) + '</span>';
           } },
           { data: 'status_label', orderable: false, searchable: false },
+          { data: 'courier', orderable: false, searchable: false },
           { data: 'action', orderable: false, searchable: false, className: 'col-actions' }
         ]
       });
@@ -279,6 +314,9 @@
         var total = $('.row-check').length;
         $('#bulkDelete').prop('disabled', n === 0).text(n ? 'Delete selected (' + n + ')' : 'Delete selected');
         $('#bulkStatus').prop('disabled', n === 0).val('');
+        $('#sendCourier').prop('disabled', n === 0).find('span').text(
+          n ? 'Send to {{ $courierName }} (' + n + ')' : 'Send to {{ $courierName }}'
+        );
         $('#selectAllOrders').prop('checked', total > 0 && n === total).prop('indeterminate', n > 0 && n < total);
       }
       $('#ordersTable').on('change', '.row-check', refreshBulk);
@@ -312,6 +350,32 @@
             window.hbToast(xhr.responseJSON ? xhr.responseJSON.message : 'Could not update those orders.');
           })
           .always(function () { $sel.prop('disabled', false); });
+      });
+
+      /* ---------- Send to SteadFast ---------- */
+      $('#sendCourier').on('click', function () {
+        var ids = selectedIds();
+        if (!ids.length) return;
+        if (!window.confirm('Send ' + ids.length + ' order' + (ids.length > 1 ? 's' : '') + ' to {{ $courierName }}?\n\nEach one becomes a consignment and moves to “On its way”.')) return;
+
+        var $btn = $(this).prop('disabled', true);
+        $btn.find('span').text('Sending…');
+
+        $.ajax({ url: R.courierSend, type: 'POST', contentType: 'application/json', data: JSON.stringify({ ids: ids }) })
+          .done(function (res) {
+            window.hbToast(res.message);
+            if (res.failed > 0 && res.results) {
+              var bad = res.results.filter(function (r) { return !r.ok; })
+                .map(function (r) { return r.order + ': ' + r.message; })
+                .join('\n');
+              window.alert('Some orders could not be sent:\n\n' + bad);
+            }
+            table.ajax.reload(null, false);
+          })
+          .fail(function (xhr) {
+            window.hbToast(xhr.responseJSON ? xhr.responseJSON.message : 'Could not reach SteadFast.');
+          })
+          .always(function () { refreshBulk(); });
       });
 
       /* ---------- Detail ---------- */
@@ -352,6 +416,31 @@
         });
       }
 
+      function paintCourier(c) {
+        var $box = $('#omCourierBox');
+        if (!c || !c.sent) { $box.prop('hidden', true); return; }
+        $box.prop('hidden', false);
+        $('#omConsignmentId').text('#' + c.consignment_id);
+        $('#omTrackingCode').text(c.tracking_code || '—');
+        $('#omCourierStatus').text(c.status_label || c.status || '—');
+        $('#omCourierSent').text(c.sent_at || '—');
+      }
+
+      $('#omCourierRefresh').on('click', function (e) {
+        e.stopPropagation();
+        var $btn = $(this).prop('disabled', true).text('Refreshing…');
+        $.ajax({
+          url: R.courierRefresh.replace('__NUM__', encodeURIComponent(currentNumber)),
+          type: 'POST',
+          headers: { 'X-CSRF-TOKEN': CSRF, 'Accept': 'application/json' }
+        }).done(function (res) {
+          $('#omCourierStatus').text(res.label || res.status);
+          window.hbToast(res.message);
+        }).fail(function (xhr) {
+          window.hbToast(xhr.responseJSON ? xhr.responseJSON.message : 'Could not refresh the courier status.');
+        }).always(function () { $btn.prop('disabled', false).text('Refresh courier status'); });
+      });
+
       function paintItems(items) {
         var html = items.map(function (it) {
           var thumb = it.image
@@ -391,6 +480,7 @@
         paintActions(o);
         paintItems(o.items);
         paintTotals(o.totals);
+        paintCourier(o.courier);
 
         document.getElementById('omName').value = o.customer.name || '';
         document.getElementById('omPhone').value = o.customer.phone || '';

@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Admin\AuthController as AdminAuthController;
 use App\Http\Controllers\Admin\CategoryController as AdminCategoryController;
+use App\Http\Controllers\Admin\CourierController;
 use App\Http\Controllers\Admin\CustomerController as AdminCustomerController;
 use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
 use App\Http\Controllers\Admin\DeliveryMethodController;
@@ -141,6 +142,18 @@ Route::prefix('admin')->name('admin.')->group(function () {
             /* Website identity, contact + socials */
             Route::get('website', [SiteSettingController::class, 'index'])->name('website');
             Route::post('website', [SiteSettingController::class, 'update'])->name('website.update');
+
+            /* Couriers — SteadFast and friends */
+            Route::get('courier', [CourierController::class, 'index'])->name('courier');
+            Route::post('courier/bulk-destroy', [CourierController::class, 'bulkDestroy'])->name('courier.bulkDestroy');
+            Route::post('courier/send', [CourierController::class, 'send'])->name('courier.send');
+            Route::get('courier/{courier}/edit', [CourierController::class, 'edit'])->name('courier.edit');
+            Route::post('courier/{courier}/test', [CourierController::class, 'test'])->name('courier.test');
+            Route::post('courier/{courier}/default', [CourierController::class, 'makeDefault'])->name('courier.default');
+            Route::post('courier', [CourierController::class, 'store'])->name('courier.store');
+            Route::put('courier/{courier}', [CourierController::class, 'update'])->name('courier.update');
+            Route::delete('courier/{courier}', [CourierController::class, 'destroy'])->name('courier.destroy');
+            Route::post('courier/{order:order_number}/refresh', [CourierController::class, 'refresh'])->name('courier.refresh');
 
             /* Delivery methods */
             Route::get('delivery', [DeliveryMethodController::class, 'index'])->name('delivery');

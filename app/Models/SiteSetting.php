@@ -33,7 +33,7 @@ class SiteSetting extends Model
             'tagline' => 'Handmade with Love',
             'email' => 'hello@handibloom.test',
             'phone' => '01712345678',
-            'address' => 'Indiranagar, Bengaluru',
+            'address' => 'House 24, Road 11, Banani, Dhaka 1213',
             'hours' => 'Thu–Sat, 11am to 6pm',
         ]);
     }
