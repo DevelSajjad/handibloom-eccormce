@@ -1,0 +1,116 @@
+/* ==========================================================================
+   HandiBloom — Admin Home Décor sections
+   ========================================================================== */
+
+/* bulk visibility select — mirror the customers/orders treatment */
+.bulk-status {
+  height: 38px; padding: 0 34px 0 12px;
+  border: 1px solid var(--line-2); border-radius: 10px; background: #fff;
+  font-size: 12.5px; color: var(--ink); appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%238B857D' stroke-width='2'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat; background-position: right 12px center;
+  cursor: pointer; transition: border-color 0.16s ease;
+}
+.bulk-status:hover:not(:disabled) { border-color: var(--clay); }
+.bulk-status:disabled { opacity: 0.5; cursor: not-allowed; }
+
+.hp-page .cell-sub { display: block; font-size: 12px; color: var(--muted-2); margin-top: 2px; }
+.hp-page .count-pill { min-width: 32px; height: 26px; font-size: 12px; }
+.hp-page tbody tr { cursor: default; }
+.hp-page tbody tr:hover { background: #FDFAF6; }
+
+/* table preview cell */
+.hp-cell { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.hp-thumb {
+  display: grid; place-items: center; flex: none;
+  height: 52px; width: 52px; border-radius: 11px; overflow: hidden;
+  border: 1px solid var(--line); background: #F7EDDF;
+}
+.hp-thumb img { height: 100%; width: 100%; object-fit: cover; display: block; }
+.hp-art { display: grid; place-items: center; height: 100%; width: 100%; }
+.hp-art svg { height: 82%; width: 82%; }
+.hp-body { min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.hp-kicker {
+  font-size: 10px; font-weight: 700; letter-spacing: 0.12em;
+  text-transform: uppercase; color: var(--muted-2);
+}
+.hp-title {
+  font-size: 14px; font-weight: 600; color: var(--ink); line-height: 1.35;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.hp-title em { font-style: italic; font-weight: 500; color: var(--sagedeep); }
+
+/* modal */
+.modal-card--hp { max-width: 860px; }
+.hp-page .modal-head { padding: 22px 26px 18px; }
+.hp-page .modal-head h3 { font-size: 21px; }
+.hp-page .modal-head p { font-size: 13px; margin-top: 4px; }
+.hp-edit-body { padding: 22px 26px; }
+
+.hp-layout { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 26px; }
+@media (max-width: 760px) { .hp-layout { grid-template-columns: 1fr; gap: 20px; } }
+
+.hp-form-col { display: flex; flex-direction: column; gap: 15px; }
+.hp-two { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+@media (max-width: 560px) { .hp-two { grid-template-columns: 1fr; } }
+
+.hp-page .fld { display: flex; flex-direction: column; gap: 7px; }
+.hp-page .fld > span { font-size: 13px; font-weight: 600; color: var(--ink-3, #4A5A54); }
+.hp-page .fld > span small { font-weight: 400; color: var(--muted-2); }
+.hp-page .fld input,
+.hp-page .fld textarea,
+.hp-page .fld select {
+  width: 100%; height: 48px; padding: 0 14px;
+  border: 1px solid var(--line-2); border-radius: 11px; background: #fff;
+  font-size: 14px; color: var(--ink); font-family: inherit;
+  transition: border-color 0.16s ease, box-shadow 0.16s ease;
+}
+.hp-page .fld textarea { height: auto; padding-block: 12px; line-height: 1.65; resize: vertical; }
+.hp-page .fld select {
+  appearance: none; padding-inline-end: 38px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%238B857D' stroke-width='2'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat; background-position: right 14px center;
+}
+.hp-page .fld input:focus,
+.hp-page .fld textarea:focus,
+.hp-page .fld select:focus { outline: none; border-color: var(--clay); box-shadow: 0 0 0 3px rgba(203, 145, 130, 0.16); }
+
+.hp-toggle { display: inline-flex; align-items: center; gap: 10px; font-size: 13.5px; color: var(--ink-3, #4A5A54); }
+
+/* image dropzone */
+.hp-side-col { display: flex; flex-direction: column; gap: 10px; }
+.hp-side-label { font-size: 13px; font-weight: 600; color: var(--ink-3, #4A5A54); }
+.hp-drop {
+  position: relative; display: grid; place-items: center;
+  width: 100%; height: 190px;
+  border: 1.5px dashed var(--line-2); border-radius: 14px;
+  background: #FCFAF6; overflow: hidden; cursor: pointer;
+  transition: border-color 0.18s ease, background-color 0.18s ease;
+}
+.hp-drop:hover, .hp-drop.is-dragging { border-color: var(--clay); background: #FBF3EE; }
+.hp-drop.has-image { border-style: solid; border-color: var(--line-2); }
+.hp-drop-empty {
+  display: flex; flex-direction: column; align-items: center; gap: 8px;
+  padding: 16px; text-align: center; color: var(--muted);
+  font-size: 12.5px; line-height: 1.5;
+}
+.hp-drop-empty svg { color: var(--clay); }
+.hp-browse {
+  border: 0; background: none; padding: 0;
+  color: var(--terra-deep); font-weight: 600; font-size: inherit;
+  text-decoration: underline; text-underline-offset: 2px; cursor: pointer;
+}
+.hp-drop-img { height: 100%; width: 100%; object-fit: cover; display: block; }
+.hp-clear {
+  position: absolute; top: 8px; inset-inline-end: 8px;
+  display: grid; place-items: center; height: 26px; width: 26px;
+  border-radius: 999px; border: 0; cursor: pointer;
+  background: rgba(34, 48, 43, 0.72); color: #FFF6EE;
+  transition: background-color 0.16s ease;
+}
+.hp-clear:hover { background: var(--terra-deep); }
+.hp-hint, .hp-art-note { font-size: 11.5px; line-height: 1.55; color: var(--muted-2); margin: 0; }
+.hp-art-note { font-style: italic; }
+
+.hp-page .modal-foot { padding: 16px 26px; }
+.hp-page .modal-foot .btn { height: 46px; padding-inline: 22px; font-size: 13px; }

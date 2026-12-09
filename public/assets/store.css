@@ -7,17 +7,138 @@ svg { display: block; }
 
 #site-header .hb-logo svg { display: block; height: 32px; width: 32px; flex-shrink: 0; }
 
+/* header is a flex row; the nav is absolutely centred so it is truly midpoint
+   regardless of how wide the logo or the action cluster happen to be */
+.hb-header-row {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  height: 68px;
+  position: relative;
+}
+.hb-logo { display: flex; align-items: center; gap: 10px; color: var(--terra); }
+.hb-logo-img { height: 34px; width: auto; max-width: 132px; object-fit: contain; display: block; flex-shrink: 0; }
+.hb-logo span span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+#primary-nav {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  gap: 34px;
+  font-size: 14px;
+  color: rgba(34, 48, 43, 0.85);
+}
+
 @media (min-width: 768px) {
-  #primary-nav { display: flex !important; }
+  #primary-nav {
+    display: flex !important;
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+  }
   .menu-icon { display: none !important; }
   .account-icon { display: grid !important; }
 }
 @media (max-width: 767px) {
   #mobile-menu.is-open { display: block !important; }
 }
-@media (min-width: 900px) {
-  .footer-cols-grid { grid-template-columns: 320px minmax(0, 1fr) !important; }
+
+/* ---------- footer ---------- */
+.hb-footer {
+  margin-top: 72px;
+  border-top: 1px solid var(--line);
+  background: var(--paper);
 }
+.hb-footer-wrap { padding-block: 56px 26px; }
+
+/* brand left · Shop centre · Help right */
+.footer-cols-grid {
+  display: grid;
+  gap: 40px;
+  grid-template-columns: 1fr;
+}
+@media (min-width: 760px) {
+  .footer-cols-grid {
+    grid-template-columns: minmax(0, 1.15fr) auto auto;
+    align-items: start;
+    column-gap: 56px;
+  }
+}
+@media (min-width: 1024px) {
+  .footer-cols-grid { column-gap: 88px; }
+}
+.hb-footer-brand { max-width: 380px; }
+.hb-footer-note {
+  margin-top: 16px;
+  font-size: 14px;
+  line-height: 1.75;
+  color: var(--muted);
+}
+.hb-footer-contact {
+  margin-top: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  font-size: 13.5px;
+  color: rgba(34, 48, 43, 0.72);
+}
+.hb-footer-contact li { display: flex; align-items: flex-start; gap: 9px; line-height: 1.5; }
+.hb-footer-contact svg { height: 15px; width: 15px; flex: none; margin-top: 2px; color: var(--sage); }
+.hb-footer-contact a { transition: color 0.2s ease; }
+.hb-footer-contact a:hover { color: var(--terra); }
+.hb-footer-social { margin-top: 18px; display: flex; align-items: center; gap: 6px; }
+.hb-footer-social .hb-icon {
+  display: grid; place-items: center;
+  height: 36px; width: 36px; border-radius: 999px;
+  color: rgba(34, 48, 43, 0.7);
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+.hb-footer-social .hb-icon svg { height: 17px; width: 17px; }
+
+.footer-cols {
+  display: contents;
+}
+@media (max-width: 759px) {
+  .footer-cols {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 32px;
+  }
+}
+.footer-col { min-width: 150px; }
+.footer-col-title {
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.footer-col-links {
+  margin-top: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+  font-size: 14px;
+}
+.footer-col-links a { color: rgba(34, 48, 43, 0.72); transition: color 0.2s ease; }
+.footer-col-links a:hover { color: var(--terra); }
+
+.hb-footer-base {
+  margin-top: 44px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  border-top: 1px solid var(--line);
+  padding-top: 20px;
+  font-size: 13px;
+  color: var(--muted);
+}
+.hb-footer-legal { display: flex; flex-wrap: wrap; gap: 8px 20px; }
+.hb-footer-legal a { transition: color 0.2s ease; }
+.hb-footer-legal a:hover { color: var(--terra); }
 
 .hb-icon:hover { background: var(--sand); color: var(--terra) !important; }
 .footer-link:hover { color: var(--terra) !important; }

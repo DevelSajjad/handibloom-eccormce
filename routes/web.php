@@ -2,11 +2,18 @@
 
 use App\Http\Controllers\Admin\AuthController as AdminAuthController;
 use App\Http\Controllers\Admin\CategoryController as AdminCategoryController;
+use App\Http\Controllers\Admin\CourierController;
+use App\Http\Controllers\Admin\CustomerController as AdminCustomerController;
+use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
 use App\Http\Controllers\Admin\DeliveryMethodController;
+use App\Http\Controllers\Admin\HomePromoController as AdminHomePromoController;
+use App\Http\Controllers\Admin\GalleryController as AdminGalleryController;
 use App\Http\Controllers\Admin\MakerController as AdminMakerController;
+use App\Http\Controllers\Admin\OrderController as AdminOrderController;
 use App\Http\Controllers\Admin\ProductController as AdminProductController;
 use App\Http\Controllers\Admin\PromoController;
 use App\Http\Controllers\Admin\ReviewController;
+use App\Http\Controllers\Admin\SiteSettingController;
 use App\Http\Controllers\Admin\SliderController;
 use App\Http\Controllers\Admin\Settings\RoleController;
 use App\Http\Controllers\Admin\Settings\UserController;
@@ -36,7 +43,48 @@ Route::prefix('admin')->name('admin.')->group(function () {
     Route::post('logout', [AdminAuthController::class, 'logout'])->name('logout')->middleware('auth');
 
     Route::middleware(EnsureAdmin::class)->group(function () {
-        Route::view('/', 'admin.dashboard')->name('dashboard');
+        Route::get('/', [AdminDashboardController::class, 'index'])->name('dashboard');
+
+        /* Orders */
+        Route::get('orders', [AdminOrderController::class, 'index'])->name('orders');
+        Route::get('orders/data', [AdminOrderController::class, 'data'])->name('orders.data');
+        Route::post('orders/bulk-destroy', [AdminOrderController::class, 'bulkDestroy'])->name('orders.bulkDestroy');
+        Route::post('orders/bulk-status', [AdminOrderController::class, 'bulkStatus'])->name('orders.bulkStatus');
+        Route::get('orders/{order:order_number}', [AdminOrderController::class, 'show'])->name('orders.show');
+        Route::put('orders/{order:order_number}', [AdminOrderController::class, 'update'])->name('orders.update');
+        Route::patch('orders/{order:order_number}/status', [AdminOrderController::class, 'updateStatus'])->name('orders.status');
+        Route::delete('orders/{order:order_number}', [AdminOrderController::class, 'destroy'])->name('orders.destroy');
+
+        /* Customers */
+        Route::get('customers', [AdminCustomerController::class, 'index'])->name('customers');
+        Route::get('customers/data', [AdminCustomerController::class, 'data'])->name('customers.data');
+        Route::post('customers/bulk-destroy', [AdminCustomerController::class, 'bulkDestroy'])->name('customers.bulkDestroy');
+        Route::post('customers/bulk-status', [AdminCustomerController::class, 'bulkStatus'])->name('customers.bulkStatus');
+        Route::get('customers/{customer}/edit', [AdminCustomerController::class, 'edit'])->name('customers.edit');
+        Route::post('customers', [AdminCustomerController::class, 'store'])->name('customers.store');
+        Route::put('customers/{customer}', [AdminCustomerController::class, 'update'])->name('customers.update');
+        Route::patch('customers/{customer}/status', [AdminCustomerController::class, 'updateStatus'])->name('customers.status');
+        Route::delete('customers/{customer}', [AdminCustomerController::class, 'destroy'])->name('customers.destroy');
+
+        /* Home page promo sections */
+        Route::get('home-promos', [AdminHomePromoController::class, 'index'])->name('homePromos');
+        Route::get('home-promos/data', [AdminHomePromoController::class, 'data'])->name('homePromos.data');
+        Route::post('home-promos/bulk-destroy', [AdminHomePromoController::class, 'bulkDestroy'])->name('homePromos.bulkDestroy');
+        Route::post('home-promos/bulk-status', [AdminHomePromoController::class, 'bulkStatus'])->name('homePromos.bulkStatus');
+        Route::get('home-promos/{promo}/edit', [AdminHomePromoController::class, 'edit'])->name('homePromos.edit');
+        Route::post('home-promos', [AdminHomePromoController::class, 'store'])->name('homePromos.store');
+        Route::put('home-promos/{promo}', [AdminHomePromoController::class, 'update'])->name('homePromos.update');
+        Route::delete('home-promos/{promo}', [AdminHomePromoController::class, 'destroy'])->name('homePromos.destroy');
+
+        /* Studio gallery — "Real Creations, Real Moments" */
+        Route::get('gallery', [AdminGalleryController::class, 'index'])->name('gallery');
+        Route::get('gallery/data', [AdminGalleryController::class, 'data'])->name('gallery.data');
+        Route::post('gallery/bulk-destroy', [AdminGalleryController::class, 'bulkDestroy'])->name('gallery.bulkDestroy');
+        Route::post('gallery/bulk-status', [AdminGalleryController::class, 'bulkStatus'])->name('gallery.bulkStatus');
+        Route::get('gallery/{item}/edit', [AdminGalleryController::class, 'edit'])->name('gallery.edit');
+        Route::post('gallery', [AdminGalleryController::class, 'store'])->name('gallery.store');
+        Route::put('gallery/{item}', [AdminGalleryController::class, 'update'])->name('gallery.update');
+        Route::delete('gallery/{item}', [AdminGalleryController::class, 'destroy'])->name('gallery.destroy');
 
         /* Makers */
         Route::get('makers', [AdminMakerController::class, 'index'])->name('makers');
@@ -91,6 +139,22 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::delete('promos/{promo}', [PromoController::class, 'destroy'])->name('promos.destroy');
 
         Route::prefix('settings')->name('settings.')->group(function () {
+            /* Website identity, contact + socials */
+            Route::get('website', [SiteSettingController::class, 'index'])->name('website');
+            Route::post('website', [SiteSettingController::class, 'update'])->name('website.update');
+
+            /* Couriers — SteadFast and friends */
+            Route::get('courier', [CourierController::class, 'index'])->name('courier');
+            Route::post('courier/bulk-destroy', [CourierController::class, 'bulkDestroy'])->name('courier.bulkDestroy');
+            Route::post('courier/send', [CourierController::class, 'send'])->name('courier.send');
+            Route::get('courier/{courier}/edit', [CourierController::class, 'edit'])->name('courier.edit');
+            Route::post('courier/{courier}/test', [CourierController::class, 'test'])->name('courier.test');
+            Route::post('courier/{courier}/default', [CourierController::class, 'makeDefault'])->name('courier.default');
+            Route::post('courier', [CourierController::class, 'store'])->name('courier.store');
+            Route::put('courier/{courier}', [CourierController::class, 'update'])->name('courier.update');
+            Route::delete('courier/{courier}', [CourierController::class, 'destroy'])->name('courier.destroy');
+            Route::post('courier/{order:order_number}/refresh', [CourierController::class, 'refresh'])->name('courier.refresh');
+
             /* Delivery methods */
             Route::get('delivery', [DeliveryMethodController::class, 'index'])->name('delivery');
             Route::get('delivery/data', [DeliveryMethodController::class, 'data'])->name('delivery.data');
@@ -128,7 +192,9 @@ Route::prefix('admin')->name('admin.')->group(function () {
 Route::get('/', [HomeController::class, 'index'])->name('home');
 
 Route::get('/shop', [ShopController::class, 'index'])->name('shop');
-Route::get('/collections', [PageController::class, 'collections'])->name('collections');
+
+// collections was retired in favour of the shop grid
+Route::redirect('/collections', '/shop')->name('collections');
 
 Route::get('/product/{product}', [ProductController::class, 'show'])->name('product.show');
 Route::post('/product/{product}/reviews', [ProductController::class, 'storeReview'])->name('product.reviews.store')->middleware('throttle:12,1');
@@ -160,7 +226,8 @@ Route::get('/order-confirmation/{orderNumber?}', [OrderController::class, 'confi
 Route::get('/track', [OrderController::class, 'track'])->name('track');
 
 /* Content pages */
-Route::get('/story', [PageController::class, 'story'])->name('story');
+// the story page was retired; keep old links pointing somewhere useful
+Route::redirect('/story', '/contact')->name('story');
 Route::get('/contact', [PageController::class, 'contact'])->name('contact');
 Route::post('/contact', [PageController::class, 'contactSubmit'])->name('contact.submit');
 Route::get('/faq', [PageController::class, 'faq'])->name('faq');

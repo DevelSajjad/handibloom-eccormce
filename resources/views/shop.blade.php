@@ -107,7 +107,7 @@
         <h2 class="h-section" style="margin-top:8px">Why the runs are short</h2>
         <p style="margin-top:10px;max-width:56ch;font-size:12.5px;line-height:1.8;color:var(--muted)">Most pieces are cast, poured or woven in batches of twelve to thirty. When a batch sells out we make it again, but the petals, dyes and wax lots shift slightly each time. That is the point.</p>
       </div>
-      <a href="{{ route('story') }}#process" class="btn btn-ghost">How it is made <svg style="height:14px;width:14px" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+      <a href="{{ route('contact') }}" class="btn btn-ghost">Ask about a piece <svg style="height:14px;width:14px" aria-hidden="true"><use href="#i-arrow"/></svg></a>
     </section>
   </div>
 @endsection

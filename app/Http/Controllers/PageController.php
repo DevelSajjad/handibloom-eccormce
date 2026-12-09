@@ -75,7 +75,7 @@ class PageController extends Controller
             ['q' => 'Do you ship outside India?', 'a' => 'Not yet. Customs paperwork and the drying times do not mix well. We are working on it for 2027.'],
         ];
 
-        return view('contact', compact('topics', 'faq'));
+        return view('contact', compact('topics', 'faq') + ['site' => \App\Models\SiteSetting::current()]);
     }
 
     public function contactSubmit(Request $request)
@@ -135,22 +135,22 @@ class PageController extends Controller
 
     public function shipping()
     {
-        return view('shipping');
+        return view('shipping', ['site' => \App\Models\SiteSetting::current()]);
     }
 
     public function returns()
     {
-        return view('returns');
+        return view('returns', ['site' => \App\Models\SiteSetting::current()]);
     }
 
     public function privacy()
     {
-        return view('privacy');
+        return view('privacy', ['site' => \App\Models\SiteSetting::current()]);
     }
 
     public function terms()
     {
-        return view('terms');
+        return view('terms', ['site' => \App\Models\SiteSetting::current()]);
     }
 
     public function account()

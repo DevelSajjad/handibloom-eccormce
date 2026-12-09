@@ -48,9 +48,9 @@ body {
 .wrap-read { max-width: 760px; }
 
 .eyebrow {
-  font-size: 10px;
+  font-size: 11.5px;
   font-weight: 500;
-  letter-spacing: 0.26em;
+  letter-spacing: 0.24em;
   text-transform: uppercase;
   color: var(--clay);
 }
@@ -90,7 +90,7 @@ body {
   height: 46px;
   padding-inline: 26px;
   border-radius: 999px;
-  font-size: 12.5px;
+  font-size: 14px;
   font-weight: 500;
   line-height: 1;
   transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease, opacity 0.2s ease;
@@ -108,7 +108,7 @@ body {
 .btn-ghost:hover { background: var(--ink); color: var(--cream); }
 .btn-soft { border: 1px solid var(--line-2); background: #fff; color: var(--ink); }
 .btn-soft:hover { border-color: var(--ink); }
-.btn-sm { height: 38px; padding-inline: 16px; font-size: 11.5px; }
+.btn-sm { height: 40px; padding-inline: 18px; font-size: 13px; }
 .btn-block { width: 100%; }
 
 .field {
@@ -146,7 +146,7 @@ select.field { appearance: none; padding-inline-end: 36px; background-image: url
 .chip:hover { border-color: #CBB9A6; }
 .chip[aria-pressed="true"], .chip.is-active { border-color: var(--ink); background: var(--ink); color: var(--cream); }
 
-.tab-link { position: relative; color: var(--muted); transition: color 0.2s ease; background: none; border: 0; cursor: pointer; font-size: 11.5px; }
+.tab-link { position: relative; color: var(--muted); transition: color 0.2s ease; background: none; border: 0; cursor: pointer; font-size: 14px; }
 .tab-link:hover { color: var(--ink); }
 .tab-link::after { content: ''; position: absolute; left: 0; right: 0; bottom: -6px; height: 1.5px; background: var(--terra); opacity: 0; transform: scaleX(0.4); transition: opacity 0.2s ease, transform 0.25s ease; }
 .tab-link.is-active { color: var(--terra); }
@@ -183,7 +183,7 @@ select.field { appearance: none; padding-inline-end: 36px; background-image: url
 .pc-badge {
   position: absolute; top: 10px; inset-inline-start: 10px; z-index: 2;
   border-radius: 999px; background: rgba(255, 255, 255, 0.94);
-  padding: 4px 9px; font-size: 9px; font-weight: 500; letter-spacing: 0.1em; text-transform: uppercase;
+  padding: 5px 10px; font-size: 10.5px; font-weight: 600; letter-spacing: 0.09em; text-transform: uppercase;
   color: var(--terra-deep); border: 1px solid rgba(196, 112, 91, 0.18);
 }
 .pc-badge.new { color: var(--sagedeep); border-color: rgba(126, 149, 131, 0.25); }
@@ -193,11 +193,11 @@ select.field { appearance: none; padding-inline-end: 36px; background-image: url
 }
 .pc-add:hover { background: var(--sagedeep); }
 .pc-add:active { transform: scale(0.92); }
-.pc-name { font-size: 12.5px; font-weight: 500; color: rgba(34, 48, 43, 0.9); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pc-name { font-size: 14.5px; font-weight: 500; color: rgba(34, 48, 43, 0.9); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .pc-name a:hover { color: var(--terra); }
-.pc-price { font-size: 15px; font-weight: 500; line-height: 1; }
-.pc-compare { font-size: 11px; color: var(--muted); text-decoration: line-through; }
-.pc-meta { margin-top: 6px; display: flex; align-items: center; gap: 4px; font-size: 10.5px; color: var(--muted); }
+.pc-price { font-size: 16px; font-weight: 500; line-height: 1; }
+.pc-compare { font-size: 12.5px; color: var(--muted); text-decoration: line-through; }
+.pc-meta { margin-top: 6px; display: flex; align-items: center; gap: 4px; font-size: 12.5px; color: var(--muted); }
 .pc-meta svg { height: 12px; width: 12px; color: var(--star); }
 
 .stars { display: inline-flex; align-items: center; gap: 2px; color: var(--star); }

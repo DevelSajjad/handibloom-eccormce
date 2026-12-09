@@ -1,11 +1,18 @@
 <!DOCTYPE html>
 <html lang="en">
+@php
+  // a single settings read keeps the header, footer and contact page in sync
+  $site = \App\Models\SiteSetting::current();
+@endphp
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <meta name="theme-color" content="#FCF8F3" />
-  <title>@yield('title', 'HandiBloom — Handmade with Love')</title>
-  <meta name="description" content="@yield('description', 'Unique handmade creations for a brighter you. Small-batch jewelry, home décor and candles, each piece crafted by hand and inspired by nature.')" />
+  <title>@yield('title', $site->site_name.' — '.($site->tagline ?: 'Handmade with Love'))</title>
+  <meta name="description" content="@yield('description', $site->meta_description ?: 'Unique handmade creations for a brighter you. Small-batch jewelry, home décor and candles, each piece crafted by hand and inspired by nature.')" />
+  @if ($site->faviconUrl())
+    <link rel="icon" href="{{ $site->faviconUrl() }}" />
+  @endif
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,300;0,400;0,500;0,600;1,300&display=swap" rel="stylesheet" />
@@ -17,13 +24,13 @@
   <meta name="csrf-token" content="{{ csrf_token() }}" />
 </head>
 <body>
-  @include('partials.header')
+  @include('partials.header', ['site' => $site])
 
   <main>
     @yield('content')
   </main>
 
-  @include('partials.footer')
+  @include('partials.footer', ['site' => $site])
   @include('partials.cart-drawer')
   @include('partials.search-drawer')
 

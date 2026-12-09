@@ -2,22 +2,27 @@
   $nav = [
     ['route' => 'home', 'label' => 'Home'],
     ['route' => 'shop', 'label' => 'Shop'],
-    ['route' => 'collections', 'label' => 'Collections'],
-    ['route' => 'story', 'label' => 'Our Story'],
     ['route' => 'contact', 'label' => 'Contact'],
   ];
   $is = fn (string $route) => request()->routeIs($route) ? ' aria-current="page"' : '';
+  $site = $site ?? \App\Models\SiteSetting::current();
 @endphp
 <header id="site-header" style="position:sticky;top:0;z-index:40;background:rgba(252,248,243,.95);backdrop-filter:blur(6px);transition:box-shadow .3s">
-  <div class="wrap" style="display:flex;height:68px;align-items:center;gap:24px">
-    <a href="{{ route('home') }}" class="hb-logo" style="display:flex;align-items:center;gap:10px;color:var(--terra)" aria-label="HandiBloom home">
-      <svg style="height:32px;width:32px" aria-hidden="true"><use href="#logo-mark"/></svg>
+  <div class="wrap hb-header-row">
+    <a href="{{ route('home') }}" class="hb-logo" aria-label="{{ $site->site_name }} home">
+      @if ($site->logoUrl())
+        <img class="hb-logo-img" src="{{ $site->logoUrl() }}" alt="" />
+      @else
+        <svg style="height:32px;width:32px" aria-hidden="true"><use href="#logo-mark"/></svg>
+      @endif
       <span style="line-height:1.15">
-        <span style="display:block;font-size:19px;font-weight:500;letter-spacing:-.015em;color:var(--ink)">HandiBloom</span>
-        <span style="margin-top:2px;display:block;font-size:9.5px;letter-spacing:.06em;color:var(--muted)">Handmade with Love</span>
+        <span style="display:block;font-size:19px;font-weight:500;letter-spacing:-.015em;color:var(--ink)">{{ $site->site_name }}</span>
+        @if ($site->tagline)
+          <span style="margin-top:2px;display:block;font-size:11px;letter-spacing:.06em;color:var(--muted)">{{ $site->tagline }}</span>
+        @endif
       </span>
     </a>
-    <nav aria-label="Primary" style="margin-inline:auto;display:none;align-items:center;gap:32px;font-size:12.5px;color:rgba(34,48,43,.85)" id="primary-nav">
+    <nav aria-label="Primary" id="primary-nav">
       @foreach ($nav as $item)
         <a href="{{ route($item['route']) }}" class="nav-link"{!! $is($item['route']) !!}>{{ $item['label'] }}</a>
       @endforeach

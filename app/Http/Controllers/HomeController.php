@@ -3,6 +3,8 @@
 namespace App\Http\Controllers;
 
 use App\Models\Category;
+use App\Models\GalleryItem;
+use App\Models\HomePromo;
 use App\Models\Product;
 use App\Models\Slider;
 
@@ -19,9 +21,30 @@ class HomeController extends Controller
 
         $categories = Category::orderBy('position')->get();
 
+        // the Home Décor block is managed in the admin panel; fall back to the
+        // original copy so the page never breaks when no section exists
+        $promo = HomePromo::featured() ?? new HomePromo([
+            'kicker' => 'Handmade candles & décor',
+            'title_top' => 'Little Details',
+            'title_accent' => 'Big Happiness',
+            'body' => 'Beautiful handmade candles and decorative pieces to make your home feel special.',
+            'button_label' => 'Explore Home Décor',
+            'link_url' => route('shop', ['cat' => 'decor']),
+            'art' => 'art-candle',
+        ]);
+
         $heroSlides = Slider::query()->active()->ordered()->get()
             ->map(fn (Slider $slider) => $slider->toHeroSlide())
             ->all();
+
+        // "Real Creations, Real Moments" — DB-backed, falling back to a few symbols
+        $gallery = GalleryItem::query()->active()->ordered()->take(6)->get();
+
+        if ($gallery->isEmpty()) {
+            $gallery = collect([
+                'art-earrings', 'art-bangles-red', 'art-candle', 'art-feltflowers', 'art-mandala', 'art-wreath',
+            ])->map(fn ($art) => new GalleryItem(['art' => $art]));
+        }
 
         if ($heroSlides === []) {
             $heroSlides = [
@@ -32,6 +55,6 @@ class HomeController extends Controller
             ];
         }
 
-        return view('home', compact('featured', 'all', 'categories', 'heroSlides'));
+        return view('home', compact('featured', 'all', 'categories', 'heroSlides', 'promo', 'gallery'));
     }
 }

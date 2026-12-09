@@ -38,18 +38,17 @@
             <h2>Your orders</h2>
             <a href="{{ route('track') }}" class="link-arrow">Track an order <svg style="height:14px;width:14px" aria-hidden="true"><use href="#i-arrow"/></svg></a>
           </div>
-          <p class="page-lede">Orders placed with {{ auth()->user()->email }}. The timeline moves as days pass.</p>
+          <p class="page-lede">Orders placed with {{ auth()->user()->email }}. The status updates as the studio works.</p>
 
           @if ($orders->count())
             @foreach ($orders as $order)
-              @php $stage = $order->stage(); @endphp
               <div class="order-card">
                 <div class="order-card-head">
                   <div>
                     <p class="order-id">{{ $order->order_number }}</p>
                     <p class="order-date">{{ $order->placed_at->format('j M Y') }} · {{ money($order->total) }}</p>
                   </div>
-                  <span class="order-status {{ $statusClasses[$stage] }}">{{ $statusLabels[$stage] }}</span>
+                  <span class="order-status {{ $order->customerStatusClass() }}">{{ $order->customerStatusLabel() }}</span>
                 </div>
                 <div class="order-lines">
                   @foreach ($order->items->take(3) as $item)

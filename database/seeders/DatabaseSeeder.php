@@ -13,6 +13,8 @@ class DatabaseSeeder extends Seeder
             RolesAndPermissionsSeeder::class,
             HeroSliderSeeder::class,
             CommerceSeeder::class,
+            HomePromoSeeder::class,
+            SiteAndGallerySeeder::class,
         ]);
     }
 }

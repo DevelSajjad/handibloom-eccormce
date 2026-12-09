@@ -60,7 +60,7 @@
   <section class="wrap reveal" style="padding-top:56px">
     <div style="display:flex;align-items:flex-end;justify-content:space-between;gap:16px">
       <h2 class="h-section">Shop by Category</h2>
-      <a href="{{ route('collections') }}" class="link-arrow">View All <svg style="height:14px;width:14px" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+      <a href="{{ route('shop') }}" class="link-arrow">View All <svg style="height:14px;width:14px" aria-hidden="true"><use href="#i-arrow"/></svg></a>
     </div>
     <ul class="cat-rail" id="cat-rail"></ul>
   </section>
@@ -92,15 +92,27 @@
     <div class="promo">
       <div class="promo-media">
         <span class="promo-glow" aria-hidden="true"></span>
-        <svg viewBox="0 0 200 220" aria-hidden="true"><use href="#art-candle"/></svg>
+        @if ($promo->imageUrl())
+          <img class="promo-photo" src="{{ $promo->imageUrl() }}" alt="{{ $promo->title_top }}" loading="lazy" />
+        @else
+          <svg viewBox="0 0 200 220" aria-hidden="true"><use href="#{{ $promo->art ?: 'art-candle' }}"/></svg>
+        @endif
       </div>
       <div class="promo-copy">
-        <p class="eyebrow" style="color:rgba(95,122,106,.85)">Handmade candles &amp; décor</p>
-        <h2 class="promo-title">Little Details<br /><span style="color:var(--sagedeep)">Big Happiness</span></h2>
-        <p class="promo-body">Beautiful handmade candles and decorative pieces to make your home feel special.</p>
-        <a href="{{ route('shop', ['cat' => 'decor']) }}" class="btn btn-sage" style="margin-top:26px">
-          Explore Home Décor <svg style="height:15px;width:15px" aria-hidden="true"><use href="#i-arrow"/></svg>
-        </a>
+        @if ($promo->kicker)
+          <p class="eyebrow" style="color:rgba(95,122,106,.85)">{{ $promo->kicker }}</p>
+        @endif
+        <h2 class="promo-title">
+          {{ $promo->title_top }}@if ($promo->title_accent)<br /><span style="color:var(--sagedeep)">{{ $promo->title_accent }}</span>@endif
+        </h2>
+        @if ($promo->body)
+          <p class="promo-body">{{ $promo->body }}</p>
+        @endif
+        @if ($promo->button_label)
+          <a href="{{ $promo->link_url ?: route('shop', ['cat' => 'decor']) }}" class="btn btn-sage" style="margin-top:26px">
+            {{ $promo->button_label }} <svg style="height:15px;width:15px" aria-hidden="true"><use href="#i-arrow"/></svg>
+          </a>
+        @endif
       </div>
     </div>
   </section>
@@ -116,14 +128,35 @@
 
   <section class="wrap reveal" style="padding-top:56px">
     <div style="display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px">
-      <h2 class="h-section">Real Creations, Real Moments</h2>
-      <a href="{{ route('story') }}" class="link-arrow" style="color:var(--terra)">
+      <div>
+        <h2 class="h-section">Real Creations, Real Moments</h2>
+        <p class="section-note">Photographs from the studio floor — new pieces, old favourites, and the mess in between.</p>
+      </div>
+      <a href="{{ route('contact') }}" class="link-arrow" style="color:var(--terra)">
         <svg style="height:16px;width:16px" aria-hidden="true"><use href="#i-instagram"/></svg>
-        Follow Us @handibloom
+        Follow Us {!! '&#64;'.\Illuminate\Support\Str::slug(\App\Models\SiteSetting::current()->site_name, '') !!}
         <svg style="height:14px;width:14px" aria-hidden="true"><use href="#i-arrow"/></svg>
       </a>
     </div>
-    <ul class="ig-grid" id="ig-grid"></ul>
+
+    <ul class="ig-grid">
+      @foreach ($gallery as $moment)
+        <li>
+          <a class="ig-tile" href="{{ $moment->link_url ?: route('shop') }}"
+             style="background:{{ $moment->tint() }}"
+             aria-label="{{ $moment->caption ?: 'Studio photo '.$loop->iteration }}">
+            @if ($moment->imageUrl())
+              <img src="{{ $moment->imageUrl() }}" alt="{{ $moment->caption }}" loading="lazy" />
+            @else
+              <svg aria-hidden="true" viewBox="0 0 200 200"><use href="#{{ $moment->art }}"/></svg>
+            @endif
+            @if ($moment->caption)
+              <span class="ig-caption">{{ $moment->caption }}</span>
+            @endif
+          </a>
+        </li>
+      @endforeach
+    </ul>
   </section>
 @endsection
 
@@ -170,14 +203,6 @@
       $(this).addClass('is-active').attr('aria-selected', 'true');
       applyFilter($(this).data('filter'));
     });
-
-    /* Instagram strip */
-    var ig = ['art-earrings', 'art-bangles-red', 'art-candle', 'art-feltflowers', 'art-mandala', 'art-wreath'];
-    var igBg = ['#F7F0E6', '#F7EFE9', '#F3EDE2', '#FDFBF7', '#F6F0E6', '#F4F3EC'];
-    $('#ig-grid').html(ig.map(function (art, i) {
-      return '<li><a class="ig-tile" href="{{ route('story') }}" style="background:' + igBg[i] + '" aria-label="Studio photo ' + (i + 1) + '">'
-        + '<svg aria-hidden="true" viewBox="0 0 200 200"><use href="#' + art + '"/></svg></a></li>';
-    }).join(''));
 
     /* Hero carousel */
     var slides = @json($heroSlides);
