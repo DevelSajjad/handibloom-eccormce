@@ -9,6 +9,8 @@ use App\Http\Controllers\Admin\DeliveryMethodController;
 use App\Http\Controllers\Admin\HomePromoController as AdminHomePromoController;
 use App\Http\Controllers\Admin\GalleryController as AdminGalleryController;
 use App\Http\Controllers\Admin\MakerController as AdminMakerController;
+use App\Http\Controllers\Admin\MessageController as AdminMessageController;
+use App\Http\Controllers\Admin\NotificationController as AdminNotificationController;
 use App\Http\Controllers\Admin\OrderController as AdminOrderController;
 use App\Http\Controllers\Admin\ProductController as AdminProductController;
 use App\Http\Controllers\Admin\PromoController;
@@ -25,6 +27,7 @@ use App\Http\Controllers\HomeController;
 use App\Http\Controllers\OrderController;
 use App\Http\Controllers\PageController;
 use App\Http\Controllers\ProductController;
+use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\SearchController;
 use App\Http\Controllers\ShopController;
 use App\Http\Controllers\WishlistController;
@@ -44,6 +47,22 @@ Route::prefix('admin')->name('admin.')->group(function () {
 
     Route::middleware(EnsureAdmin::class)->group(function () {
         Route::get('/', [AdminDashboardController::class, 'index'])->name('dashboard');
+
+        /* Bell — orders, contact notes and new customers land here */
+        Route::get('notifications', [AdminNotificationController::class, 'index'])->name('notifications');
+        Route::post('notifications/read-all', [AdminNotificationController::class, 'readAll'])->name('notifications.readAll');
+        Route::get('notifications/{notification}', [AdminNotificationController::class, 'open'])->name('notifications.open');
+        Route::post('notifications/{notification}/read', [AdminNotificationController::class, 'read'])->name('notifications.read');
+        Route::delete('notifications/{notification}', [AdminNotificationController::class, 'destroy'])->name('notifications.destroy');
+
+        /* Contact messages */
+        Route::get('messages', [AdminMessageController::class, 'index'])->name('messages');
+        Route::get('messages/data', [AdminMessageController::class, 'data'])->name('messages.data');
+        Route::post('messages/bulk-destroy', [AdminMessageController::class, 'bulkDestroy'])->name('messages.bulkDestroy');
+        Route::post('messages/bulk-status', [AdminMessageController::class, 'bulkStatus'])->name('messages.bulkStatus');
+        Route::get('messages/{message}', [AdminMessageController::class, 'show'])->name('messages.show');
+        Route::post('messages/{message}/toggle', [AdminMessageController::class, 'toggle'])->name('messages.toggle');
+        Route::delete('messages/{message}', [AdminMessageController::class, 'destroy'])->name('messages.destroy');
 
         /* Orders */
         Route::get('orders', [AdminOrderController::class, 'index'])->name('orders');
@@ -246,3 +265,8 @@ Route::middleware('guest')->group(function () {
 
 Route::post('/logout', [AuthController::class, 'logout'])->middleware('auth')->name('logout');
 Route::get('/account', [PageController::class, 'account'])->middleware('auth')->name('account');
+
+Route::middleware('auth')->group(function () {
+    Route::get('/account/profile', [ProfileController::class, 'edit'])->name('account.profile');
+    Route::put('/account/profile', [ProfileController::class, 'update'])->name('account.profile.update');
+});

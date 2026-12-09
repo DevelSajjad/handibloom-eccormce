@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Page not found — HandiBloom')
+@section('title', page_title('Page not found'))
 
 @section('content')
   @php

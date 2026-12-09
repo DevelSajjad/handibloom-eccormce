@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
-@section('title', 'Track an order — HandiBloom')
-@section('description', 'Follow your HandiBloom order from the studio table to your door.')
+@section('title', page_title('Track an order'))
+@section('description', page_description('Follow your {site} order from the studio table to your door.'))
 
 @push('styles')
   <link rel="stylesheet" href="{{ asset('assets/order-track.css') }}" />

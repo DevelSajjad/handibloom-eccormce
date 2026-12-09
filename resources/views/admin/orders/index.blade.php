@@ -1,6 +1,6 @@
 @extends('admin.layouts.app')
 
-@section('title', 'Orders — HandiBloom Admin')
+@section('title', page_title('Orders', 'Console'))
 
 @push('styles')
   <link rel="stylesheet" href="{{ asset('assets/admin-settings.css') }}" />
@@ -508,6 +508,15 @@
         var number = $(this).data('number');
         if (number) loadOrder(number).done(openOrder);
       });
+
+      // deep link from the bell: /admin/orders?open=HB00001234
+      var openNumber = new URLSearchParams(window.location.search).get('open');
+      if (openNumber) {
+        loadOrder(openNumber).done(function (o) {
+          openOrder(o);
+          history.replaceState({}, '', window.location.pathname);
+        }).fail(function () { window.hbToast('That order could not be found.'); });
+      }
 
       $('#orderModal').on('click', '.om-move', function () {
         var status = $(this).data('status');

@@ -390,6 +390,164 @@
   }
 
   /* ---------- init ---------- */
+  /* ---------- notifications ---------- */
+  var NOTIF_ICONS = {
+    order: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8v8a2 2 0 0 1-1 1.7l-7 4a2 2 0 0 1-2 0l-7-4A2 2 0 0 1 3 16V8a2 2 0 0 1 1-1.7l7-4a2 2 0 0 1 2 0l7 4A2 2 0 0 1 21 8Z"/><path d="m3.3 7 8.7 5 8.7-5M12 22V12"/></svg>',
+    contact: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="m3.5 7 8.5 6 8.5-6"/></svg>',
+    customer: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/></svg>'
+  };
+
+  function initNotifications() {
+    var root = document.getElementById('notif');
+    var bell = document.getElementById('bellBtn');
+    var panel = document.getElementById('notifPanel');
+    var badge = document.getElementById('notifBadge');
+    var chip = document.getElementById('notifUnreadChip');
+    var list = document.getElementById('notifList');
+    var markAll = document.getElementById('notifMarkAll');
+    var filters = document.getElementById('notifFilters');
+    if (!root || !bell || !panel || !list) return;
+
+    var csrfMeta = document.querySelector('meta[name="csrf-token"]');
+    var CSRF = csrfMeta ? csrfMeta.content : '';
+    var urlIndex = root.getAttribute('data-url') || '/admin/notifications';
+    var urlMarkAll = root.getAttribute('data-url-readall') || '/admin/notifications/read-all';
+    var filter = 'all';
+    var signature = '';
+
+    function esc(s) { return $('<div>').text(s == null ? '' : s).html(); }
+
+    function setCount(n, bump) {
+      root.setAttribute('data-unread', String(n));
+      root.classList.toggle('has-unread', n > 0);
+      if (badge) {
+        badge.textContent = n > 99 ? '99+' : String(n);
+        badge.hidden = n === 0;
+        if (bump && n > 0) {
+          badge.classList.remove('is-bumping');
+          void badge.offsetWidth;
+          badge.classList.add('is-bumping');
+        }
+      }
+      if (chip) {
+        chip.textContent = n + ' new';
+        chip.hidden = n === 0;
+      }
+      if (markAll) markAll.disabled = n === 0;
+    }
+
+    function ring() {
+      if (reduceMotion) return;
+      root.classList.remove('is-ringing');
+      void root.offsetWidth;
+      root.classList.add('is-ringing');
+      setTimeout(function () { root.classList.remove('is-ringing'); }, 1200);
+    }
+
+    function applyFilter() {
+      list.querySelectorAll('.notif-item').forEach(function (el) {
+        var hide = filter !== 'all' && el.getAttribute('data-type') !== filter;
+        el.classList.toggle('is-hidden', hide);
+      });
+    }
+
+    function emptyHtml() {
+      return '<div class="notif-empty">'
+        + '<span class="notif-empty-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg></span>'
+        + '<p class="notif-empty-title">All quiet</p>'
+        + '<p class="notif-empty-note">Orders, messages and new customers will appear here.</p>'
+        + '</div>';
+    }
+
+    function render(items) {
+      if (!items || !items.length) { list.innerHTML = emptyHtml(); return; }
+      list.innerHTML = items.map(function (n) {
+        return '<a class="notif-item ' + (n.unread ? 'is-unread' : '') + '" href="' + esc(n.url) + '" data-type="' + esc(n.type) + '" data-id="' + n.id + '">'
+          + '<span class="notif-ico t-' + esc(n.type) + '" aria-hidden="true">' + (NOTIF_ICONS[n.type] || '') + '</span>'
+          + '<span class="notif-main">'
+          + '<span class="notif-title">' + esc(n.title) + '</span>'
+          + (n.body ? '<span class="notif-body">' + esc(n.body) + '</span>' : '')
+          + '<span class="notif-meta"><time>' + esc(n.time) + '</time>' + (n.unread ? '<span class="notif-dot"></span>' : '') + '</span>'
+          + '</span>'
+          + '<svg class="notif-go" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>'
+          + '</a>';
+      }).join('');
+      applyFilter();
+    }
+
+    function fetchLatest() {
+      return $.getJSON(urlIndex).done(function (res) {
+        var prev = parseInt(root.getAttribute('data-unread') || '0', 10);
+        var next = Number(res.unread || 0);
+        setCount(next, next > prev);
+        if (next > prev) ring();
+        var sig = next + ':' + (res.items || []).map(function (n) { return n.id + (n.unread ? 'u' : ''); }).join(',');
+        if (sig !== signature) {
+          signature = sig;
+          render(res.items || []);
+        }
+      });
+    }
+
+    function open() {
+      root.classList.add('is-open');
+      panel.setAttribute('aria-hidden', 'false');
+      bell.setAttribute('aria-expanded', 'true');
+      fetchLatest();
+    }
+    function close() {
+      root.classList.remove('is-open');
+      panel.setAttribute('aria-hidden', 'true');
+      bell.setAttribute('aria-expanded', 'false');
+    }
+
+    bell.addEventListener('click', function (e) {
+      e.stopPropagation();
+      root.classList.contains('is-open') ? close() : open();
+    });
+
+    panel.addEventListener('click', function (e) { e.stopPropagation(); });
+
+    document.addEventListener('click', function () {
+      if (root.classList.contains('is-open')) close();
+    });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && root.classList.contains('is-open')) close();
+    });
+
+    if (filters) {
+      filters.addEventListener('click', function (e) {
+        var btn = e.target.closest('.notif-filter');
+        if (!btn) return;
+        filter = btn.getAttribute('data-filter');
+        filters.querySelectorAll('.notif-filter').forEach(function (b) {
+          var on = b === btn;
+          b.classList.toggle('is-active', on);
+          b.setAttribute('aria-selected', on ? 'true' : 'false');
+        });
+        applyFilter();
+      });
+    }
+
+    if (markAll) {
+      markAll.addEventListener('click', function () {
+        markAll.disabled = true;
+        $.ajax({ url: urlMarkAll, type: 'POST', headers: { 'X-CSRF-TOKEN': CSRF, 'Accept': 'application/json' } })
+          .done(function (res) {
+            setCount(0, false);
+            list.querySelectorAll('.notif-item').forEach(function (el) { el.classList.remove('is-unread'); });
+            list.querySelectorAll('.notif-dot').forEach(function (d) { d.remove(); });
+            window.hbToast(res.message || 'All caught up.');
+            fetchLatest();
+          })
+          .fail(function () { window.hbToast('Could not mark notifications as read.'); markAll.disabled = false; });
+      });
+    }
+
+    setCount(parseInt(root.getAttribute('data-unread') || '0', 10), false);
+    setInterval(fetchLatest, 45000);
+  }
+
   document.addEventListener('DOMContentLoaded', function () {
     // reveal + stagger
     var reveals = document.querySelectorAll('[data-reveal]');
@@ -414,6 +572,7 @@
     renderDonut();
     initTooltip();
     initPalette();
+    initNotifications();
 
     setTimeout(function () {
       document.querySelectorAll('[data-count]').forEach(countUp);
@@ -497,8 +656,6 @@
     // topbar actions
     var addBtn = document.getElementById('addBtn');
     if (addBtn) addBtn.addEventListener('click', function () { window.hbToast('New product composer opened'); });
-    var bellBtn = document.getElementById('bellBtn');
-    if (bellBtn) bellBtn.addEventListener('click', function () { window.hbToast('You have 3 new notifications'); });
     document.querySelectorAll('.row-act').forEach(function (b) {
       b.addEventListener('click', function () {
         var id = b.closest('tr').querySelector('.oid');

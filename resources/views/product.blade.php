@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', $product->name.' — HandiBloom')
+@section('title', page_title($product->name))
 @section('description', $product->blurb)
 
 @push('styles')
@@ -67,7 +67,7 @@
         </div>
         <p class="pdp-shipnote">Made to order · ships in 5–7 days · free delivery over ৳999</p>
 
-        <p class="pdp-blurb">{{ $product->blurb }}</p>
+        {{-- <p class="pdp-blurb">{{ $product->blurb }}</p> --}}
 
         <div class="pdp-group">
           <div class="pdp-group-head">
@@ -93,23 +93,34 @@
           <input type="hidden" name="qty" id="qty-input" value="1" />
           <input type="hidden" name="gift" id="gift-input" value="0" />
 
-          <label class="pdp-gift" for="gift">
-            <input id="gift" type="checkbox" />
-            <span class="gift-track"><span class="gift-knob"></span></span>
-            <span class="pdp-gift-body">
-              <span class="pdp-gift-title"><svg aria-hidden="true"><use href="#i-gift"/></svg> Gift wrap &amp; hand-written note</span>
-              <span class="pdp-gift-note">Kraft box, tissue paper, ribbon</span>
-            </span>
-            <span class="pdp-gift-price">+৳60</span>
-          </label>
-
-          <div class="pdp-qty-row">
-            <div class="qty" id="qty-box">
-              <button type="button" id="qty-dec" aria-label="Decrease quantity"><svg aria-hidden="true"><use href="#i-minus"/></svg></button>
-              <output id="qty">1</output>
-              <button type="button" id="qty-inc" aria-label="Increase quantity"><svg aria-hidden="true"><use href="#i-plus"/></svg></button>
+          <div class="pdp-tools">
+            <div class="pdp-tool pdp-tool-qty">
+              <p class="pdp-tool-label">Quantity</p>
+              <div class="pdp-tool-row">
+                <div class="qty" id="qty-box">
+                  <button type="button" id="qty-dec" aria-label="Decrease quantity"><svg aria-hidden="true"><use href="#i-minus"/></svg></button>
+                  <output id="qty">1</output>
+                  <button type="button" id="qty-inc" aria-label="Increase quantity"><svg aria-hidden="true"><use href="#i-plus"/></svg></button>
+                </div>
+                <p class="pdp-tool-total">
+                  <span>Total</span>
+                  <strong id="line-total">{{ money($product->price) }}</strong>
+                </p>
+              </div>
             </div>
-            <p class="pdp-line-total">Total <span id="line-total">{{ money($product->price) }}</span></p>
+
+            <label class="pdp-tool pdp-tool-gift" for="gift">
+              <input id="gift" type="checkbox" />
+              <span class="pdp-gift-ico">
+                <svg class="ico-gift" aria-hidden="true"><use href="#i-gift"/></svg>
+                <svg class="ico-check" aria-hidden="true"><use href="#i-check"/></svg>
+              </span>
+              <span class="pdp-gift-text">
+                <span class="pdp-gift-title">Gift wrap</span>
+                <span class="pdp-gift-note">Kraft box &amp; note</span>
+              </span>
+              <span class="pdp-gift-price">+৳60</span>
+            </label>
           </div>
 
           <div class="pdp-actions">
@@ -124,17 +135,6 @@
 
           <button type="submit" name="buy_now" value="1" id="buy-now" class="btn btn-ghost btn-block" style="margin-top:10px">Buy it now</button>
         </form>
-
-        <p class="pdp-status" id="add-status" role="status" aria-live="polite">Secure checkout · 30-day returns on unused pieces</p>
-
-        <div class="pdp-pin">
-          <form id="pin-form">
-            <label for="pin" class="pdp-pin-label"><svg aria-hidden="true"><use href="#i-truck"/></svg> Delivery</label>
-            <input id="pin" name="pin" class="field" inputmode="numeric" autocomplete="postal-code" maxlength="6" placeholder="PIN code" />
-            <button type="submit" class="btn btn-soft btn-sm">Check</button>
-          </form>
-          <p id="pin-result" class="pdp-pin-result" hidden role="status" aria-live="polite"></p>
-        </div>
 
         <ul class="pdp-trust">
           <li><svg aria-hidden="true"><use href="#i-leaf"/></svg>Handmade by {{ $product->maker->name }} in {{ $product->maker->city }}</li>

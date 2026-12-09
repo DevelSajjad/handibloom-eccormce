@@ -88,7 +88,15 @@ class PageController extends Controller
             'message' => ['required', 'string', 'min:10'],
         ]);
 
-        \App\Models\ContactMessage::create($data);
+        $message = \App\Models\ContactMessage::create($data);
+
+        \App\Models\AdminNotification::record(
+            \App\Models\AdminNotification::TYPE_CONTACT,
+            'New message · '.$message->topic,
+            $message->name.' — '.$message->preview(80),
+            route('admin.messages', ['open' => $message->id], false),
+            $message
+        );
 
         return back()->with('contact_sent', true)->with('contact_email', $data['email']);
     }

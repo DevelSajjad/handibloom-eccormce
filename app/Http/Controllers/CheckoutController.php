@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\AdminNotification;
 use App\Models\DeliveryMethod;
 use App\Models\Order;
 use App\Models\OrderItem;
@@ -183,6 +184,16 @@ class CheckoutController extends Controller
 
         $this->cart->clear();
         Session::forget('promo');
+
+        $qty = (int) $order->items()->sum('qty');
+
+        AdminNotification::record(
+            AdminNotification::TYPE_ORDER,
+            'New order '.$order->order_number,
+            $order->name.' · '.money((int) $order->total).' · '.$qty.' item'.($qty === 1 ? '' : 's'),
+            route('admin.orders', ['open' => $order->order_number], false),
+            $order
+        );
 
         return redirect()->route('order.confirmation', $order->order_number);
     }

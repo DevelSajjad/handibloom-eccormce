@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
-@section('title', 'Privacy policy — HandiBloom')
-@section('description', 'What HandiBloom collects, why, how long we keep it, and how to have it corrected or deleted under Bangladeshi law.')
+@section('title', page_title('Privacy policy'))
+@section('description', page_description('What {site} collects, why, how long we keep it, and how to have it corrected or deleted under Bangladeshi law.'))
 
 @section('content')
   <div class="wrap" style="padding-top:24px">
@@ -21,7 +21,7 @@
       <article class="prose" style="max-width:70ch">
         <div class="policy-note">
           <svg aria-hidden="true"><use href="#i-shield"/></svg>
-          <span>This site is a demonstration store built on Laravel. Cart, wishlist and orders are held in your session on this server, and no payment is ever taken. The policy below describes how a live HandiBloom store would handle your data in Bangladesh.</span>
+          <span>This site is a demonstration store built on Laravel. Cart, wishlist and orders are held in your session on this server, and no payment is ever taken. The policy below describes how a live {{ $site->site_name }} store would handle your data in Bangladesh.</span>
         </div>
 
         <h2 style="margin-top:26px">1. Who we are</h2>

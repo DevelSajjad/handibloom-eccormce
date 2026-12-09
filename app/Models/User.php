@@ -24,6 +24,10 @@ class User extends Authenticatable
         'name',
         'email',
         'phone',
+        'avatar',
+        'address',
+        'city',
+        'postcode',
         'status',
         'last_login_at',
         'password',
@@ -81,6 +85,28 @@ class User extends Authenticatable
         $parts = preg_split('/\s+/', trim((string) $this->name)) ?: [];
 
         return strtoupper(mb_substr($parts[0] ?? 'A', 0, 1).mb_substr($parts[1] ?? '', 0, 1)) ?: 'A';
+    }
+
+    public function avatarUrl(): ?string
+    {
+        return $this->avatar ? '/storage/'.$this->avatar : null;
+    }
+
+    /** One-line address for order summaries and the profile sidebar. */
+    public function addressLine(): ?string
+    {
+        $parts = array_filter([
+            trim((string) $this->address),
+            trim((string) $this->city),
+            trim((string) $this->postcode),
+        ]);
+
+        return $parts ? implode(', ', $parts) : null;
+    }
+
+    public function hasAddress(): bool
+    {
+        return trim((string) $this->address) !== '';
     }
 
     /**

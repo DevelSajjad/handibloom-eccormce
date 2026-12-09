@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'HandiBloom — Handmade with Love')
+@section('title', page_title())
 @section('description', 'Unique handmade creations for a brighter you. Small-batch jewelry, home décor and candles, each piece crafted by hand and inspired by nature.')
 
 @section('content')
@@ -17,9 +17,11 @@
             <span class="accent" id="hero-accent" style="display:block;font-weight:400;color:var(--terra)">for a Brighter You</span>
           </h1>
         </div>
-        <a href="{{ $heroSlides[0]['link'] ?? route('shop') }}" id="hero-cta" class="btn btn-terra" style="margin-top:26px">
-          <span id="hero-cta-label">{{ $heroSlides[0]['link_label'] ?? 'Shop Now' }}</span>
-          <svg style="height:16px;width:16px" aria-hidden="true"><use href="#i-arrow"/></svg>
+        <a href="{{ $heroSlides[0]['link'] ?? route('shop') }}" id="hero-cta" class="hero-cta">
+          <span class="hero-cta-text" id="hero-cta-label">{{ $heroSlides[0]['link_label'] ?? 'Shop Now' }}</span>
+          <span class="hero-cta-puck" aria-hidden="true">
+            <svg><use href="#i-arrow"/></svg>
+          </span>
         </a>
         <div class="hero-dots-mobile" style="margin-top:30px;display:flex;align-items:center;gap:6px">
           @foreach ($heroSlides as $i => $slide)
@@ -213,8 +215,18 @@
       var s = slides[i];
       $('.hero-dot').each(function () {
         var on = Number($(this).attr('data-slide')) === i;
-        $(this).toggleClass('is-active', on);
-        if (on) { $(this).attr('aria-current', 'true'); } else { $(this).removeAttr('aria-current'); }
+        var $d = $(this);
+        $d.toggleClass('is-active', on);
+        if (on) {
+          $d.attr('aria-current', 'true');
+          // restart the fill animation when this slide is (re)selected
+          var node = $d[0];
+          node.style.animation = 'none';
+          node.offsetHeight;
+          node.style.animation = '';
+        } else {
+          $d.removeAttr('aria-current');
+        }
       });
       $('#hero-art').attr('href', '#' + s.art);
       var book = document.querySelector('.hero-book');

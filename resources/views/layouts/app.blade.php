@@ -8,7 +8,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <meta name="theme-color" content="#FCF8F3" />
-  <title>@yield('title', $site->site_name.' — '.($site->tagline ?: 'Handmade with Love'))</title>
+  <title>@yield('title', page_title())</title>
   <meta name="description" content="@yield('description', $site->meta_description ?: 'Unique handmade creations for a brighter you. Small-batch jewelry, home décor and candles, each piece crafted by hand and inspired by nature.')" />
   @if ($site->faviconUrl())
     <link rel="icon" href="{{ $site->faviconUrl() }}" />

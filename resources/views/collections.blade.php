@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Collections — HandiBloom')
+@section('title', page_title('Collections'))
 @section('description', 'Curated collections of handmade pieces: the garden table, warm light, quiet walls and small gifts.')
 
 @section('content')

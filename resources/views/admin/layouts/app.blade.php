@@ -1,5 +1,6 @@
 @php
   $openOrders = \App\Models\Order::whereNotIn('status', \App\Models\Order::CLOSED_STATUSES)->count();
+  $unreadMessages = \App\Models\ContactMessage::unread()->count();
 
   $nav = [
     'Workspace' => [
@@ -8,6 +9,7 @@
       ['label' => 'Products', 'icon' => 'tag', 'route' => 'admin.products', 'badge' => null],
       ['label' => 'Categories', 'icon' => 'folder', 'route' => 'admin.categories', 'badge' => null],
       ['label' => 'Customers', 'icon' => 'users', 'route' => 'admin.customers', 'badge' => null],
+      ['label' => 'Messages', 'icon' => 'mail', 'route' => 'admin.messages', 'badge' => $unreadMessages ?: null],
       ['label' => 'Promos', 'icon' => 'ticket', 'route' => 'admin.promos', 'badge' => null],
     ],
     'Studio' => [
@@ -35,12 +37,13 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <meta name="theme-color" content="#FBF6EF" />
-  <title>@yield('title', 'Atelier Console — HandiBloom Admin')</title>
+  <title>@yield('title', page_title('Atelier Console', 'Console'))</title>
   <meta name="csrf-token" content="{{ csrf_token() }}" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="{{ asset('assets/admin.css') }}" />
+  <link rel="stylesheet" href="{{ asset('assets/admin-notifications.css') }}" />
   @stack('styles')
 </head>
 <body>
@@ -57,7 +60,7 @@
         </svg>
       </div>
       <div class="brand-text">
-        <strong>HandiBloom</strong>
+        <strong>{{ site()->site_name }}</strong>
         <span>Atelier Admin</span>
       </div>
     </div>
@@ -101,6 +104,9 @@
                     @break
                   @case('users')
                     <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>
+                    @break
+                  @case('mail')
+                    <rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="m3.5 7 8.5 6 8.5-6"/>
                     @break
                   @case('layers')
                     <path d="M12 2 2 7l10 5 10-5-10-5Z"/><path d="m2 12 10 5 10-5M2 17l10 5 10-5"/>

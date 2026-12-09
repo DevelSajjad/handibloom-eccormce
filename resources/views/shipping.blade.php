@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
-@section('title', 'Shipping & delivery — HandiBloom')
-@section('description', 'How HandiBloom ships across Bangladesh: made-to-order timing, courier partners, free delivery over ৳999 and what happens if something goes wrong.')
+@section('title', page_title('Shipping & delivery'))
+@section('description', page_description('How {site} ships across Bangladesh: made-to-order timing, courier partners, free delivery over ৳999 and what happens if something goes wrong.'))
 
 @section('content')
   <div class="wrap" style="padding-top:24px">
@@ -22,7 +22,7 @@
         <article class="prose">
           <div class="policy-note">
             <svg aria-hidden="true"><use href="#i-shield"/></svg>
-            <span>This is a demonstration storefront — no parcel is actually dispatched. The details below describe how a live HandiBloom store ships within Bangladesh.</span>
+            <span>This is a demonstration storefront - no parcel is actually dispatched. The details below describe how a live {{ $site->site_name }} store ships within Bangladesh.</span>
           </div>
 
           <h2 style="margin-top:26px">Made to order</h2>

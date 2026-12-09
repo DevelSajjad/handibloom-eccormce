@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Your cart — HandiBloom')
+@section('title', page_title('Your cart'))
 @section('description', 'Review the handmade pieces in your cart before checkout.')
 
 @section('content')
@@ -54,7 +54,7 @@
             <a href="{{ route('shop') }}" class="link-arrow"><svg style="height:14px;width:14px" aria-hidden="true"><use href="#i-arrow-left"/></svg> Continue shopping</a>
             <form method="POST" action="{{ route('cart.clear') }}">
               @csrf
-              <button type="submit" style="font-size:11.5px;color:var(--muted);transition:color .2s" onclick="return confirm('Empty the cart?')">Empty the cart</button>
+              <button type="submit" style="font-size:13px;color:var(--muted);transition:color .2s" onclick="return confirm('Empty the cart?')">Empty the cart</button>
             </form>
           </div>
         @else
@@ -120,7 +120,7 @@
 
         <div class="summary-hint">
           <p class="asym-title">Buying as a gift?</p>
-          <p style="margin-top:5px;font-size:11.5px;line-height:1.7;color:var(--muted)">Add gift wrap on the product page and we include a hand-written note. No price is printed on the slip.</p>
+          <p style="margin-top:5px;font-size:13px;line-height:1.7;color:var(--muted)">Add gift wrap on the product page and we include a hand-written note. No price is printed on the slip.</p>
         </div>
       </aside>
     </div>

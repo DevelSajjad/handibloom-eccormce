@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
-@section('title', 'Returns & exchanges — HandiBloom')
-@section('description', 'HandiBloom returns across Bangladesh: your rights under the Consumer Rights Protection Act 2009, seven-day change of mind, and how to start a return.')
+@section('title', page_title('Returns & exchanges'))
+@section('description', page_description('{site} returns across Bangladesh: your rights under the Consumer Rights Protection Act 2009, seven-day change of mind, and how to start a return.'))
 
 @section('content')
   <div class="wrap" style="padding-top:24px">
@@ -22,7 +22,7 @@
         <article class="prose">
           <div class="policy-note">
             <svg aria-hidden="true"><use href="#i-shield"/></svg>
-            <span>This is a demonstration storefront, so no return is actually processed. The policy below describes how a live HandiBloom store handles returns in Bangladesh.</span>
+            <span>This is a demonstration storefront, so no return is actually processed. The policy below describes how a live {{ $site->site_name }} store handles returns in Bangladesh.</span>
           </div>
 
           <h2 style="margin-top:26px">The short version</h2>

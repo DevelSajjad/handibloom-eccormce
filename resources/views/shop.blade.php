@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', $title.' — HandiBloom')
+@section('title', page_title($title))
 @section('description', 'Browse every handmade piece: resin jewelry, bangles, candles, home décor and accessories from twelve Indian makers.')
 
 @php

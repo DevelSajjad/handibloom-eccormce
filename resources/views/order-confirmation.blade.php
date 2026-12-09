@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
-@section('title', 'Order placed — HandiBloom')
-@section('description', 'Thank you. Your HandiBloom order is confirmed and being packed by hand.')
+@section('title', page_title('Order placed'))
+@section('description', page_description('Thank you. Your {site} order is confirmed and being packed by hand.'))
 
 @push('styles')
   <link rel="stylesheet" href="{{ asset('assets/order-confirm.css') }}" />

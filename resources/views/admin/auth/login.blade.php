@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <meta name="theme-color" content="#FBF6EF" />
-  <title>Sign in — HandiBloom Atelier Console</title>
+  <title>{{ page_title('Sign in', 'Console') }}</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -25,7 +25,7 @@
         </svg>
       </div>
       <div>
-        <strong>HandiBloom</strong>
+        <strong>{{ site()->site_name }}</strong>
         <span>Atelier Console</span>
       </div>
     </div>
@@ -53,12 +53,12 @@
             <circle cx="12" cy="12" r="1.9"/>
           </svg>
         </div>
-        <b>HandiBloom</b>
+        <b>{{ site()->site_name }}</b>
       </div>
 
       <div class="lc-head">
         <h2>Sign in</h2>
-        <p>Use your HandiBloom admin credentials.</p>
+        <p>Use your {{ site()->site_name }} admin credentials.</p>
       </div>
 
       @if (session('lockout'))

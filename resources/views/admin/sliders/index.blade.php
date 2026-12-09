@@ -1,6 +1,6 @@
 @extends('admin.layouts.app')
 
-@section('title', 'Hero Slider — HandiBloom Admin')
+@section('title', page_title('Hero Slider', 'Console'))
 
 @push('styles')
   <link rel="stylesheet" href="{{ asset('assets/admin-settings.css') }}" />

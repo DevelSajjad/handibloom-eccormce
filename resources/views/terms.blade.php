@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
-@section('title', 'Terms of service — HandiBloom')
-@section('description', 'The terms that apply when you buy from HandiBloom in Bangladesh: pricing in Taka, VAT, handmade variation, returns and the law that governs the sale.')
+@section('title', page_title('Terms of service'))
+@section('description', page_description('The terms that apply when you buy from {site} in Bangladesh: pricing in Taka, VAT, handmade variation, returns and the law that governs the sale.'))
 
 @section('content')
   <div class="wrap" style="padding-top:24px">
@@ -21,7 +21,7 @@
       <article class="prose" style="max-width:70ch">
         <div class="policy-note">
           <svg aria-hidden="true"><use href="#i-shield"/></svg>
-          <span>This is a demonstration storefront. No payment is taken and no goods are shipped. The terms below describe how a live HandiBloom store would trade in Bangladesh.</span>
+          <span>This is a demonstration storefront. No payment is taken and no goods are shipped. The terms below describe how a live {{ $site->site_name }} store would trade in Bangladesh.</span>
         </div>
 
         <h2 style="margin-top:26px">1. Who you are dealing with</h2>

@@ -1,6 +1,6 @@
 @extends('admin.layouts.app')
 
-@section('title', 'Atelier Overview — HandiBloom Admin')
+@section('title', page_title('Atelier Overview', 'Console'))
 
 @php
   $greeting = now()->hour < 12 ? 'Good morning' : (now()->hour < 18 ? 'Good afternoon' : 'Good evening');

@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
-@section('title', 'Our story — HandiBloom')
-@section('description', 'HandiBloom began as a shared table in Bengaluru. Twelve makers, one obsession: things made slowly, by hand, in small runs.')
+@section('title', page_title('Our story'))
+@section('description', page_description('{site} began as a shared table in Bengaluru. Twelve makers, one obsession: things made slowly, by hand, in small runs.'))
 
 @section('content')
   <div class="wrap" style="padding-top:24px">
@@ -13,7 +13,7 @@
       <div>
         <p class="eyebrow">Since 2019</p>
         <h1 class="h-display" style="margin-top:12px">We started with one table and too many flowers.</h1>
-        <p style="margin-top:18px;max-width:52ch;font-size:13.5px;line-height:1.8;color:var(--muted)">HandiBloom is a small shop for things made by hand in India. It began with Rekha pressing flowers on a dining table in Indiranagar, and grew into a shared table: twelve makers, one studio in Bengaluru, and a rule that nothing leaves until it is good enough to give.</p>
+        <p style="margin-top:18px;max-width:52ch;font-size:13.5px;line-height:1.8;color:var(--muted)">{{ site()->site_name }} is a small shop for things made by hand in India. It began with Rekha pressing flowers on a dining table in Indiranagar, and grew into a shared table: twelve makers, one studio in Bengaluru, and a rule that nothing leaves until it is good enough to give.</p>
         <div class="story-stats">
           <div><p class="story-stat-num">12</p><p class="story-stat-label">makers</p></div>
           <div><p class="story-stat-num">48k</p><p class="story-stat-label">pieces shipped</p></div>

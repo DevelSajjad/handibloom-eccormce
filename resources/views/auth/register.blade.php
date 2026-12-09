@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
-@section('title', 'Create an account — HandiBloom')
-@section('description', 'Create a HandiBloom account to keep your orders and details in one place.')
+@section('title', page_title('Create an account'))
+@section('description', page_description('Create a {site} account to keep your orders and details in one place.'))
 
 @push('styles')
   <link rel="stylesheet" href="{{ asset('assets/auth.css') }}" />

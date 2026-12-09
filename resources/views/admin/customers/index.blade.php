@@ -1,6 +1,6 @@
 @extends('admin.layouts.app')
 
-@section('title', 'Customers — HandiBloom Admin')
+@section('title', page_title('Customers', 'Console'))
 
 @push('styles')
   <link rel="stylesheet" href="{{ asset('assets/admin-settings.css') }}" />
@@ -205,6 +205,14 @@
       });
 
       $('#custSearch').on('input', function () { table.search(this.value).draw(); });
+
+      // deep link from the bell: /admin/customers?q=someone@example.com
+      var focusQuery = new URLSearchParams(window.location.search).get('q');
+      if (focusQuery) {
+        $('#custSearch').val(focusQuery);
+        table.search(focusQuery).draw();
+        history.replaceState({}, '', window.location.pathname);
+      }
 
       /* ---------- copy buttons ---------- */
       $(document).on('click', '.js-copy', function (e) {

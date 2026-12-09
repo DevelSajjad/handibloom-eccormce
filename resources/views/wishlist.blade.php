@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Your wishlist — HandiBloom')
+@section('title', page_title('Your wishlist'))
 @section('description', 'The handmade pieces you have saved for later.')
 
 @section('content')

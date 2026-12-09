@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
-@section('title', 'Your account — HandiBloom')
-@section('description', 'Your HandiBloom orders, saved addresses and details.')
+@section('title', page_title('Your account'))
+@section('description', page_description('Your {site} orders, saved addresses and details.'))
 
 @section('content')
   @php
@@ -19,10 +19,16 @@
         <h1 class="h-display" style="margin-top:10px">Hello, {{ \Illuminate\Support\Str::before(auth()->user()->name, ' ') }}</h1>
         <p class="page-lede">{{ auth()->user()->email }}. Orders placed with this email show up here.</p>
       </div>
-      <form method="POST" action="{{ route('logout') }}">
-        @csrf
-        <button type="submit" class="btn btn-soft btn-sm">Sign out</button>
-      </form>
+      <div class="acct-head-actions">
+        <a href="{{ route('account.profile') }}" class="btn btn-soft btn-sm">
+          <svg style="height:15px;width:15px" aria-hidden="true"><use href="#i-user"/></svg>
+          Profile
+        </a>
+        <form method="POST" action="{{ route('logout') }}">
+          @csrf
+          <button type="submit" class="btn btn-soft btn-sm">Sign out</button>
+        </form>
+      </div>
     </header>
 
     <div class="account-layout">

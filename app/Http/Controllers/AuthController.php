@@ -90,6 +90,14 @@ class AuthController extends Controller
         Auth::login($user);
         $request->session()->regenerate();
 
+        \App\Models\AdminNotification::record(
+            \App\Models\AdminNotification::TYPE_CUSTOMER,
+            'New customer · '.$user->name,
+            $user->email.' just created an account.',
+            route('admin.customers', ['q' => $user->email], false),
+            $user
+        );
+
         $name = str($user->name)->before(' ')->toString();
 
         return redirect()->route('account')

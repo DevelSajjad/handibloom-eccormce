@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
-@section('title', 'Checkout — HandiBloom')
-@section('description', 'Complete your HandiBloom order.')
+@section('title', page_title('Checkout'))
+@section('description', page_description('Complete your {site} order.'))
 
 @section('content')
   <div class="wrap checkout-wrap">
@@ -51,14 +51,14 @@
               <label for="phone" class="field-label">Phone</label>
               <div class="phone-field">
                 <span class="phone-prefix" aria-hidden="true">BD</span>
-                <input id="phone" name="phone" type="tel" inputmode="numeric" class="field" autocomplete="tel" placeholder="01712 345678" maxlength="11" value="{{ old('phone') }}" required aria-describedby="phone-hint" />
+                <input id="phone" name="phone" type="tel" inputmode="numeric" class="field" autocomplete="tel" placeholder="01712 345678" maxlength="11" value="{{ old('phone', auth()->user()->phone ?? '') }}" required aria-describedby="phone-hint" />
               </div>
               <p class="field-hint" id="phone-hint">Bangladeshi mobile — 11 digits, starting 013 to 019.</p>
               @error('phone')<p class="field-error">{{ $message }}</p>@enderror
             </div>
             <div class="span-2">
               <label for="address" class="field-label">Address</label>
-              <textarea id="address" name="address" class="field" rows="3" autocomplete="street-address" placeholder="House, road, area, district" required>{{ old('address') }}</textarea>
+              <textarea id="address" name="address" class="field" rows="3" autocomplete="street-address" placeholder="House, road, area, district" required>{{ old('address', auth()->user()?->addressLine() ?? '') }}</textarea>
               @error('address')<p class="field-error">{{ $message }}</p>@enderror
             </div>
           </div>

@@ -1,6 +1,6 @@
 @extends('admin.layouts.app')
 
-@section('title', 'Real Moments — HandiBloom Admin')
+@section('title', page_title('Real Moments', 'Console'))
 
 @push('styles')
   <link rel="stylesheet" href="{{ asset('assets/admin-settings.css') }}" />

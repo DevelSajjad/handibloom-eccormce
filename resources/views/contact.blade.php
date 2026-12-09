@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Contact — HandiBloom')
+@section('title', page_title('Contact'))
 @section('description', 'Ask about an order, a commission or a visit to the studio.')
 
 @push('styles')
