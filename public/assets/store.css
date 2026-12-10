@@ -144,13 +144,17 @@ svg { display: block; }
 .footer-link:hover { color: var(--terra) !important; }
 #site-header.hb-header-stuck { box-shadow: 0 6px 22px -14px rgba(70, 50, 35, .45); }
 
-@media (max-width: 420px) {
-  #site-header .wrap { padding-inline: 12px; gap: 8px; }
+@media (max-width: 520px) {
+  #site-header .wrap { padding-inline: 12px; }
+  #site-header .hb-header-row { gap: 8px; height: 60px; }
   #site-header .hb-icon { height: 34px; width: 34px; }
-  #site-header .header-actions { gap: 1px; }
-  #site-header .hb-logo span span:first-child { font-size: 16px; letter-spacing: -.02em; }
-  #site-header .hb-logo span span:last-child { font-size: 8.5px; }
-  #site-header .hb-logo svg { height: 26px !important; width: 26px !important; }
+  #site-header .header-actions { gap: 0; margin-inline-start: auto; }
+  #site-header .hb-logo { min-width: 0; gap: 8px; }
+  #site-header .hb-logo span { min-width: 0; }
+  #site-header .hb-logo span span:first-child { font-size: 15px; letter-spacing: -.02em; }
+  #site-header .hb-logo span span:last-child { display: none; }
+  #site-header .hb-logo svg,
+  #site-header .hb-logo-img { height: 26px !important; width: 26px !important; max-width: 26px; }
   #site-header .hb-icon svg { height: 18px !important; width: 18px !important; }
   .drawer-panel { max-width: 100%; }
 }

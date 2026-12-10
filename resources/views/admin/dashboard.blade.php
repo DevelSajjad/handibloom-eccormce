@@ -4,17 +4,6 @@
 
 @php
   $greeting = now()->hour < 12 ? 'Good morning' : (now()->hour < 18 ? 'Good afternoon' : 'Good evening');
-
-  $deltaMarkup = function (?float $value) {
-      if ($value === null) {
-          return '';
-      }
-      $up = $value >= 0;
-      $arrow = $up ? 'M7 17 17 7M9 7h8v8' : 'M7 7l10 10M17 7v10H7';
-      return '<span class="delta '.($up ? 'up' : 'down').'">'
-          .'<svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="'.$arrow.'"/></svg>'
-          .number_format(abs($value), 1).'%</span>';
-  };
 @endphp
 
 @push('styles')
@@ -23,6 +12,9 @@
     window.__CHART__ = @json($chart);
     window.__DONUT__ = @json($categories);
     window.__SPARK__ = @json($sparkline);
+    window.__PERIOD__ = @json($period);
+    window.__OVERVIEW_URL__ = @json(route('admin.dashboard.data'));
+    window.__CATEGORIES__ = @json($categories);
   </script>
 @endpush
 
@@ -40,9 +32,10 @@
       <p>Here's how your atelier is blooming today — {{ now()->format('F j, Y') }}.</p>
     </div>
     <div class="seg" id="periodSeg" role="tablist" aria-label="Revenue period">
-      <button class="is-active" data-period="7D" role="tab">7 days</button>
-      <button data-period="30D" role="tab">30 days</button>
-      <button data-period="90D" role="tab">90 days</button>
+      @foreach (['7D' => '7 days', '30D' => '30 days', '90D' => '90 days'] as $key => $label)
+        <button class="{{ $period === $key ? 'is-active' : '' }}" data-period="{{ $key }}" role="tab"
+                aria-selected="{{ $period === $key ? 'true' : 'false' }}">{{ $label }}</button>
+      @endforeach
     </div>
   </div>
 
@@ -51,13 +44,12 @@
     <article class="card hero" data-reveal>
       <div class="hero-top">
         <div>
-          <div class="kicker">Total revenue · last 7 days</div>
-          <div class="hero-value"><span class="cur">৳</span><span data-count="{{ $stats['revenue'] }}">{{ number_format($stats['revenue']) }}</span></div>
+          <div class="kicker" id="kpiRevenueLabel">Total revenue · {{ $rangeMeta['label'] }}</div>
+          <div class="hero-value"><span class="cur">৳</span><span data-count="{{ $stats['revenue'] }}" id="kpiRevenue">{{ number_format($stats['revenue']) }}</span></div>
           <div class="hero-sub">
-            @if ($stats['revenue_delta'] !== null)
-              <b>{{ $stats['revenue_delta'] >= 0 ? '+' : '' }}{{ number_format($stats['revenue_delta'], 1) }}%</b> vs previous 7 days ·
-            @endif
-            {{ number_format($stats['orders']) }} {{ \Illuminate\Support\Str::plural('order', $stats['orders']) }} placed
+            <span class="delta-slot" data-delta-slot="revenue">@include('admin.partials.delta', ['value' => $stats['revenue_delta']])</span>
+            <span id="kpiRevenueCompare" @if ($stats['revenue_delta'] === null) hidden @endif>vs previous {{ $rangeMeta['label'] }} ·</span>
+            <span id="kpiOrdersInline">{{ number_format($stats['orders']) }} {{ \Illuminate\Support\Str::plural('order', $stats['orders']) }} placed</span>
           </div>
         </div>
         <span class="chip">
@@ -69,11 +61,11 @@
       <div class="hero-spark" id="heroSpark" aria-hidden="true"></div>
 
       <div class="hero-foot">
-        <div class="mini"><span>Avg. order</span><b>{{ money($stats['aov']) }}</b></div>
+        <div class="mini"><span>Avg. order</span><b id="kpiAov">{{ money($stats['aov']) }}</b></div>
         <div class="sep"></div>
         <div class="mini"><span>Today</span><b>{{ money($today['revenue']) }}</b></div>
         <div class="sep"></div>
-        <div class="mini"><span>Repeat buyers</span><b>{{ $stats['repeat'] }}</b></div>
+        <div class="mini"><span>Repeat buyers</span><b id="kpiRepeat">{{ $stats['repeat'] }}</b></div>
         <a href="{{ route('admin.orders') }}" class="link">All orders
           <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
         </a>
@@ -85,10 +77,10 @@
         <span class="stat-ico t-sage">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18M16 10a4 4 0 0 1-8 0"/></svg>
         </span>
-        {!! $deltaMarkup($stats['orders_delta']) !!}
+        <span class="delta-slot" data-delta-slot="orders">@include('admin.partials.delta', ['value' => $stats['orders_delta']])</span>
       </div>
-      <div class="stat-num" data-count="{{ $stats['orders'] }}">{{ number_format($stats['orders']) }}</div>
-      <div class="stat-label">Orders this week</div>
+      <div class="stat-num" data-count="{{ $stats['orders'] }}" data-stat="orders">{{ number_format($stats['orders']) }}</div>
+      <div class="stat-label" data-stat-label="orders">Orders {{ $rangeMeta['short'] }}</div>
     </article>
 
     <article class="card stat" data-reveal>
@@ -96,10 +88,10 @@
         <span class="stat-ico t-clay">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>
         </span>
-        {!! $deltaMarkup($stats['customers_delta']) !!}
+        <span class="delta-slot" data-delta-slot="customers">@include('admin.partials.delta', ['value' => $stats['customers_delta']])</span>
       </div>
-      <div class="stat-num" data-count="{{ $stats['customers'] }}">{{ number_format($stats['customers']) }}</div>
-      <div class="stat-label">New customers</div>
+      <div class="stat-num" data-count="{{ $stats['customers'] }}" data-stat="customers">{{ number_format($stats['customers']) }}</div>
+      <div class="stat-label" data-stat-label="customers">New customers</div>
     </article>
 
     <article class="card stat" data-reveal>
@@ -107,9 +99,9 @@
         <span class="stat-ico t-gold">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
         </span>
-        {!! $deltaMarkup($stats['aov_delta']) !!}
+        <span class="delta-slot" data-delta-slot="aov">@include('admin.partials.delta', ['value' => $stats['aov_delta']])</span>
       </div>
-      <div class="stat-num">৳<span data-count="{{ $stats['aov'] }}">{{ number_format($stats['aov']) }}</span></div>
+      <div class="stat-num">৳<span data-count="{{ $stats['aov'] }}" data-stat="aov">{{ number_format($stats['aov']) }}</span></div>
       <div class="stat-label">Average order value</div>
     </article>
 
@@ -119,7 +111,7 @@
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8v8a2 2 0 0 1-1 1.7l-7 4a2 2 0 0 1-2 0l-7-4A2 2 0 0 1 3 16V8a2 2 0 0 1 1-1.7l7-4a2 2 0 0 1 2 0l7 4A2 2 0 0 1 21 8Z"/><path d="m3.3 7 8.7 5 8.7-5M12 22V12"/></svg>
         </span>
       </div>
-      <div class="stat-num" data-count="{{ $stats['pieces'] }}">{{ number_format($stats['pieces']) }}</div>
+      <div class="stat-num" data-count="{{ $stats['pieces'] }}" data-stat="pieces">{{ number_format($stats['pieces']) }}</div>
       <div class="stat-label">Pieces shipped</div>
     </article>
   </section>
@@ -151,18 +143,13 @@
           <p>Where the bloom comes from</p>
         </div>
       </div>
-      @if (count($categories))
-        <div class="donut-wrap">
-          <svg id="donutSvg" viewBox="0 0 190 190" role="img" aria-label="Sales by category"></svg>
-          <div class="donut-center">
-            <b>{{ money($categoryTotal) }}</b>
-            <span>Last 7 days</span>
-          </div>
-        </div>
-        <div class="donut-legend" id="donutLegend"></div>
-      @else
-        <p class="dash-empty">No sales in this period yet.</p>
-      @endif
+      <div id="donutRegion">
+        @include('admin.partials.dashboard-donut', [
+          'categories' => $categories,
+          'categoryTotal' => $categoryTotal,
+          'periodLabel' => $rangeMeta['label'],
+        ])
+      </div>
     </article>
   </section>
 
@@ -205,36 +192,13 @@
       <div class="card-head">
         <div>
           <h2>Top sellers</h2>
-          <p>Best-selling pieces this week</p>
+          <p>Best-selling pieces · <span data-range-word>{{ $rangeMeta['label'] }}</span></p>
         </div>
         <a href="{{ route('admin.products') }}" class="hint">All products →</a>
       </div>
-      @if (count($topProducts))
-        <div class="products-list">
-          @foreach ($topProducts as $p)
-            <div class="prow">
-              <div class="pthumb p{{ $p['rank'] }}">
-                @if ($p['image'])
-                  <img src="{{ $p['image'] }}" alt="" />
-                @else
-                  {{ $p['rank'] }}
-                @endif
-              </div>
-              <div class="pbody">
-                <div class="pn">{{ $p['name'] }}</div>
-                <div class="pm">{{ $p['qty'] }} {{ \Illuminate\Support\Str::plural('piece', $p['qty']) }} sold</div>
-                <div class="pbar"><i style="width: {{ $p['pct'] }}%"></i></div>
-              </div>
-              <div class="pval">
-                <b>{{ money($p['revenue']) }}</b>
-                <span>{{ $p['pct'] }}%</span>
-              </div>
-            </div>
-          @endforeach
-        </div>
-      @else
-        <p class="dash-empty">No sales in this period yet.</p>
-      @endif
+      <div id="topRegion">
+        @include('admin.partials.dashboard-top', ['topProducts' => $topProducts])
+      </div>
     </article>
   </section>
 

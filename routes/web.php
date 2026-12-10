@@ -47,6 +47,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
 
     Route::middleware(EnsureAdmin::class)->group(function () {
         Route::get('/', [AdminDashboardController::class, 'index'])->name('dashboard');
+        Route::get('overview/data', [AdminDashboardController::class, 'data'])->name('dashboard.data');
 
         /* Bell — orders, contact notes and new customers land here */
         Route::get('notifications', [AdminNotificationController::class, 'index'])->name('notifications');

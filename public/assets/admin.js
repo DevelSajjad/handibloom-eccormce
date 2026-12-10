@@ -185,10 +185,12 @@
   }
 
   /* ---------- hero sparkline ---------- */
-  function renderHeroSpark() {
+  function renderHeroSpark(valuesOverride) {
     var host = document.getElementById('heroSpark');
     if (!host) return;
-    var values = (SERVER_SPARK && SERVER_SPARK.length) ? SERVER_SPARK.slice() : [8, 12, 10, 16, 14, 20, 18, 26, 24, 31, 28, 40];
+    host.innerHTML = '';
+    var src = valuesOverride || SERVER_SPARK;
+    var values = (src && src.length) ? src.slice() : [8, 12, 10, 16, 14, 20, 18, 26, 24, 31, 28, 40];
     if (values.length < 2) values = [0, 0];
     var W = 320, H = 84, pad = 8;
     var svg = svgEl('svg', { viewBox: '0 0 ' + W + ' ' + H, preserveAspectRatio: 'none' });
@@ -227,15 +229,16 @@
   }
 
   /* ---------- donut ---------- */
-  function renderDonut() {
+  function renderDonut(list) {
     var svg = document.getElementById('donutSvg');
     var legend = document.getElementById('donutLegend');
     if (!svg) return;
     svg.innerHTML = '';
+    var data = (list && list.length) ? list : DONUT;
     var r = 74, cx = 95, cy = 95, C = 2 * Math.PI * r;
     var acc = 0;
 
-    DONUT.forEach(function (seg, idx) {
+    data.forEach(function (seg, idx) {
       var frac = seg.pct / 100;
       var len = Math.max(0, frac * C - 7);
       var circle = svgEl('circle', {
@@ -262,7 +265,7 @@
     });
 
     if (legend) {
-      legend.innerHTML = DONUT.map(function (s) {
+      legend.innerHTML = data.map(function (s) {
         return '<div class="donut-row"><i style="background:' + s.color + '"></i>' +
           '<span class="name">' + s.label + '</span>' +
           '<span class="pct">' + s.pct + '%</span>' +
@@ -548,6 +551,147 @@
     setInterval(fetchLatest, 45000);
   }
 
+  /* ---------- overview range switcher ----------
+     The server owns every figure: switching range asks /admin/overview/data
+     for the whole period-scoped payload and swaps it in place. */
+  function applyOverview(payload) {
+    if (payload.charts) {
+      Object.keys(payload.charts).forEach(function (k) { CHART[k] = payload.charts[k]; });
+    }
+
+    var s = payload.stats || {};
+    var range = payload.range || {};
+
+    function paintStat(key, value) {
+      document.querySelectorAll('[data-stat="' + key + '"]').forEach(function (el) {
+        var prev = parseFloat(el.getAttribute('data-count'));
+        el.setAttribute('data-count', value);
+        // only animate a genuine change; a re-render of the same number just settles it
+        if (isNaN(prev) || Math.round(prev) !== Math.round(value)) {
+          countUp(el);
+        } else {
+          el.textContent = formatINR(value);
+        }
+      });
+    }
+
+    paintStat('orders', s.orders || 0);
+    paintStat('customers', s.customers || 0);
+    paintStat('aov', s.aov || 0);
+    paintStat('pieces', s.pieces || 0);
+
+    var revenue = document.getElementById('kpiRevenue');
+    if (revenue) {
+      var prev = parseFloat(revenue.getAttribute('data-count'));
+      revenue.setAttribute('data-count', s.revenue || 0);
+      if (isNaN(prev) || prev !== s.revenue) { countUp(revenue); } else { revenue.textContent = formatINR(s.revenue || 0); }
+    }
+
+    var label = document.getElementById('kpiRevenueLabel');
+    if (label) label.textContent = 'Total revenue · ' + (range.label || '');
+
+    var compare = document.getElementById('kpiRevenueCompare');
+    if (compare) {
+      compare.textContent = 'vs previous ' + (range.label || '') + ' ·';
+      compare.hidden = !(payload.deltas && payload.deltas.revenue);
+    }
+
+    var inline = document.getElementById('kpiOrdersInline');
+    if (inline) {
+      var n = s.orders || 0;
+      inline.textContent = formatINR(n) + (n === 1 ? ' order placed' : ' orders placed');
+    }
+
+    var aovMini = document.getElementById('kpiAov');
+    if (aovMini) aovMini.textContent = '৳' + formatINR(s.aov || 0);
+
+    var repeat = document.getElementById('kpiRepeat');
+    if (repeat) repeat.textContent = s.repeat || 0;
+
+    var ordersLabel = document.querySelector('[data-stat-label="orders"]');
+    if (ordersLabel) ordersLabel.textContent = 'Orders ' + (range.short || '');
+
+    document.querySelectorAll('[data-range-word]').forEach(function (el) {
+      el.textContent = range.label || '';
+    });
+
+    // deltas are pre-rendered server-side so the arrow markup only lives in Blade
+    if (payload.deltas) {
+      Object.keys(payload.deltas).forEach(function (key) {
+        document.querySelectorAll('[data-delta-slot="' + key + '"]').forEach(function (el) {
+          el.innerHTML = payload.deltas[key] || '';
+        });
+      });
+    }
+
+    if (payload.donut) {
+      var region = document.getElementById('donutRegion');
+      if (region) {
+        region.innerHTML = payload.donut;
+        // the partial ships an empty svg, so paint it from the fresh figures
+        renderDonut(payload.donutState || []);
+      }
+    }
+
+    if (payload.top) {
+      var topRegion = document.getElementById('topRegion');
+      if (topRegion) topRegion.innerHTML = payload.top;
+    }
+
+    renderChart(payload.period || '7D');
+    renderHeroSpark(payload.spark || []);
+  }
+
+  function initRangeSwitch() {
+    var seg = document.getElementById('periodSeg');
+    if (!seg) return;
+
+    var url = window.__OVERVIEW_URL__;
+    var busy = false;
+
+    seg.addEventListener('click', function (e) {
+      var btn = e.target.closest('button[data-period]');
+      if (!btn || busy) return;
+      var period = btn.getAttribute('data-period');
+      if (btn.classList.contains('is-active')) return;
+
+      seg.querySelectorAll('button').forEach(function (b) {
+        b.classList.remove('is-active');
+        b.setAttribute('aria-selected', 'false');
+      });
+      btn.classList.add('is-active');
+      btn.setAttribute('aria-selected', 'true');
+
+      // the chart can move immediately; the rest follows when the server answers
+      if (CHART[period]) renderChart(period);
+
+      if (!url) return;
+
+      busy = true;
+      seg.classList.add('is-busy');
+
+      $.getJSON(url + '?period=' + encodeURIComponent(period))
+        .done(function (payload) {
+          applyOverview(payload);
+          var next = window.location.pathname + '?period=' + encodeURIComponent(period);
+          history.replaceState({}, '', next);
+        })
+        .fail(function () {
+          window.hbToast('Could not load that range. Try again.');
+          seg.querySelectorAll('button').forEach(function (b) {
+            var on = b.getAttribute('data-period') === (window.__PERIOD__ || '7D');
+            b.classList.toggle('is-active', on);
+            b.setAttribute('aria-selected', on ? 'true' : 'false');
+          });
+          if (CHART[window.__PERIOD__]) renderChart(window.__PERIOD__);
+        })
+        .always(function () {
+          busy = false;
+          seg.classList.remove('is-busy');
+        });
+    });
+  }
+
   document.addEventListener('DOMContentLoaded', function () {
     // reveal + stagger
     var reveals = document.querySelectorAll('[data-reveal]');
@@ -567,9 +711,10 @@
     // safety: ensure content is visible even if the observer never fires
     setTimeout(function () { reveals.forEach(function (el) { el.classList.add('in'); }); }, 1100);
 
-    renderChart('7D');
+    renderChart(window.__PERIOD__ || '7D');
     renderHeroSpark();
     renderDonut();
+    initRangeSwitch();
     initTooltip();
     initPalette();
     initNotifications();
@@ -641,16 +786,6 @@
         var label = item.querySelector('.nav-label');
         if (label) window.hbToast('Opening ' + label.textContent);
       });
-    });
-
-    // period switch
-    var seg = document.getElementById('periodSeg');
-    if (seg) seg.addEventListener('click', function (e) {
-      var btn = e.target.closest('button[data-period]');
-      if (!btn) return;
-      seg.querySelectorAll('button').forEach(function (b) { b.classList.remove('is-active'); });
-      btn.classList.add('is-active');
-      renderChart(btn.getAttribute('data-period'));
     });
 
     // topbar actions

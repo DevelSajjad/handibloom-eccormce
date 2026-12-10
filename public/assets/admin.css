@@ -641,6 +641,14 @@ body.is-collapsed .collapse-btn {
 .delta { font-size: 11px; font-weight: 600; display: inline-flex; align-items: center; gap: 3px; padding: 4px 8px; border-radius: 999px; }
 .delta.up { color: var(--sagedeep); background: #EDF3EE; }
 .delta.down { color: var(--rose); background: #FBECEA; }
+/* on the dark hero card the pill would fight the background, so go translucent */
+.hero-sub .delta { padding: 2px 7px; color: #fff; background: rgba(255, 255, 255, 0.16); }
+.hero-sub .delta.up,
+.hero-sub .delta.down { color: #fff; background: rgba(255, 255, 255, 0.16); }
+
+/* range switcher while the server answers */
+.seg.is-busy { opacity: 0.6; pointer-events: none; }
+.seg.is-busy button.is-active { position: relative; }
 .stat-num {
   font-family: "Manrope", ui-sans-serif, system-ui, sans-serif;
   font-weight: 700;

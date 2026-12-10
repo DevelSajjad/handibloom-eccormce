@@ -93,47 +93,40 @@
           <input type="hidden" name="qty" id="qty-input" value="1" />
           <input type="hidden" name="gift" id="gift-input" value="0" />
 
-          <div class="pdp-tools">
-            <div class="pdp-tool pdp-tool-qty">
-              <p class="pdp-tool-label">Quantity</p>
-              <div class="pdp-tool-row">
-                <div class="qty" id="qty-box">
-                  <button type="button" id="qty-dec" aria-label="Decrease quantity"><svg aria-hidden="true"><use href="#i-minus"/></svg></button>
-                  <output id="qty">1</output>
-                  <button type="button" id="qty-inc" aria-label="Increase quantity"><svg aria-hidden="true"><use href="#i-plus"/></svg></button>
-                </div>
-                <p class="pdp-tool-total">
-                  <span>Total</span>
-                  <strong id="line-total">{{ money($product->price) }}</strong>
-                </p>
+          <div class="pdp-slip">
+            <div class="pdp-slip-side">
+              <div class="pdp-vqty" id="qty-box" aria-label="Quantity">
+                <button type="button" id="qty-inc" aria-label="Increase quantity"><svg aria-hidden="true"><use href="#i-plus"/></svg></button>
+                <output id="qty">1</output>
+                <button type="button" id="qty-dec" aria-label="Decrease quantity"><svg aria-hidden="true"><use href="#i-minus"/></svg></button>
+              </div>
+              <label class="pdp-stamp" for="gift" title="Kraft box and a handwritten note">
+                <input id="gift" type="checkbox" />
+                <span class="pdp-stamp-mark" aria-hidden="true">
+                  <svg><use href="#i-gift"/></svg>
+                </span>
+                <span class="pdp-stamp-name">Gift</span>
+                <span class="pdp-stamp-price">+৳60</span>
+              </label>
+            </div>
+            <div class="pdp-slip-main">
+              <button type="submit" name="buy_now" value="1" id="buy-now" class="pdp-poster">
+                <span class="pdp-poster-kicker">Take it home</span>
+                <span class="pdp-poster-title">Buy it now</span>
+                <span class="pdp-poster-price" id="line-total">{{ money($product->price) }}</span>
+              </button>
+              <div class="pdp-slip-foot">
+                <button type="submit" id="add-to-cart" class="pdp-carttext" data-unit="{{ $product->price }}">
+                  <svg id="add-icon" aria-hidden="true"><use href="#i-cart"/></svg>
+                  <span id="add-label">Add to cart</span>
+                </button>
+                <button type="button" id="wish-toggle" class="pdp-wish {{ wishlist()->has($product->id) ? 'is-on' : '' }}" aria-pressed="{{ wishlist()->has($product->id) ? 'true' : 'false' }}" data-wish="{{ $product->id }}" aria-label="Save to wishlist">
+                  <svg aria-hidden="true"><use href="#i-heart"/></svg>
+                  <span>Wishlist</span>
+                </button>
               </div>
             </div>
-
-            <label class="pdp-tool pdp-tool-gift" for="gift">
-              <input id="gift" type="checkbox" />
-              <span class="pdp-gift-ico">
-                <svg class="ico-gift" aria-hidden="true"><use href="#i-gift"/></svg>
-                <svg class="ico-check" aria-hidden="true"><use href="#i-check"/></svg>
-              </span>
-              <span class="pdp-gift-text">
-                <span class="pdp-gift-title">Gift wrap</span>
-                <span class="pdp-gift-note">Kraft box &amp; note</span>
-              </span>
-              <span class="pdp-gift-price">+৳60</span>
-            </label>
           </div>
-
-          <div class="pdp-actions">
-            <button type="submit" id="add-to-cart" class="btn btn-ink" style="flex:1" data-unit="{{ $product->price }}">
-              <svg id="add-icon" aria-hidden="true"><use href="#i-cart"/></svg>
-              <span id="add-label">Add to cart</span>
-            </button>
-            <button type="button" id="wish-toggle" class="pdp-wish {{ wishlist()->has($product->id) ? 'is-on' : '' }}" aria-pressed="{{ wishlist()->has($product->id) ? 'true' : 'false' }}" data-wish="{{ $product->id }}" aria-label="Save to wishlist">
-              <svg aria-hidden="true"><use href="#i-heart"/></svg>
-            </button>
-          </div>
-
-          <button type="submit" name="buy_now" value="1" id="buy-now" class="btn btn-ghost btn-block" style="margin-top:10px">Buy it now</button>
         </form>
 
         <ul class="pdp-trust">
@@ -219,10 +212,7 @@
         <p class="sticky-buy-name">{{ $product->name }}</p>
         <p class="sticky-buy-price" id="sticky-price">{{ money($product->price) }}</p>
       </div>
-      <button type="button" id="sticky-add" class="btn btn-ink btn-sm" style="margin-inline-start:auto">
-        <svg style="height:14px;width:14px" aria-hidden="true"><use href="#i-cart"/></svg>
-        Add to cart
-      </button>
+      <button type="button" id="sticky-add" class="btn btn-ink btn-sm" style="margin-inline-start:auto">Buy it now</button>
     </div>
   </div>
 
@@ -575,7 +565,7 @@
         }
       });
     });
-    $('#sticky-add').on('click', function () { $('#add-to-cart').trigger('click'); });
+    $('#sticky-add').on('click', function () { document.getElementById('buy-now').click(); });
 
     /* Sticky bar */
     var ctaTop = 0;

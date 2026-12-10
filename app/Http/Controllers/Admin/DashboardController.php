@@ -3,46 +3,107 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
-use App\Models\Category;
 use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\Product;
 use App\Models\Review;
 use App\Models\User;
+use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
-use Illuminate\Support\Collection;
 
 class DashboardController extends Controller
 {
     /** How each range splits into chart buckets. */
     private const RANGES = [
-        '7D' => ['days' => 7, 'buckets' => 7],
-        '30D' => ['days' => 30, 'buckets' => 10],
-        '90D' => ['days' => 90, 'buckets' => 9],
+        '7D' => ['days' => 7, 'buckets' => 7, 'label' => 'last 7 days', 'short' => 'this week'],
+        '30D' => ['days' => 30, 'buckets' => 10, 'label' => 'last 30 days', 'short' => 'this month'],
+        '90D' => ['days' => 90, 'buckets' => 9, 'label' => 'last 90 days', 'short' => 'this quarter'],
     ];
 
-    public function index()
-    {
-        $week = $this->range('7D');
-        $byCategory = $this->salesByCategory($week['from'], $week['to']);
+    private const DEFAULT_RANGE = '7D';
 
-        return view('admin.dashboard', [
+    public function index(Request $request)
+    {
+        $period = $this->period($request);
+        $built = $this->build($period);
+
+        return view('admin.dashboard', $built + [
             'firstName' => explode(' ', trim(auth()->user()?->name ?? 'there'))[0],
-            'stats' => $this->headlineStats($week),
+            'period' => $period,
             'chart' => collect(array_keys(self::RANGES))
                 ->mapWithKeys(fn ($key) => [$key => $this->series($key)])
                 ->all(),
-            'categories' => $byCategory['rows'],
-            'categoryTotal' => $byCategory['total'],
             'recentOrders' => $this->recentOrders(),
-            'topProducts' => $this->topProducts($week['from'], $week['to']),
             'activity' => $this->activity(),
-            'sparkline' => $this->series('7D')['rev'],
             'today' => [
                 'orders' => Order::whereDate('placed_at', today())->count(),
                 'revenue' => (int) Order::whereDate('placed_at', today())->where('status', '!=', 'cancelled')->sum('total'),
             ],
         ]);
+    }
+
+    /** Everything that changes when the range selector moves. */
+    public function data(Request $request)
+    {
+        $period = $this->period($request);
+        $built = $this->build($period);
+
+        return response()->json([
+            'period' => $period,
+            'range' => [
+                'label' => self::RANGES[$period]['label'],
+                'short' => self::RANGES[$period]['short'],
+            ],
+            'stats' => $built['stats'],
+            'spark' => $built['sparkline'],
+            'donut' => $built['donutHtml'],
+            'donutState' => $built['categories'],
+            'top' => $built['topHtml'],
+            'deltas' => $built['deltaHtml'],
+            'charts' => collect(array_keys(self::RANGES))
+                ->mapWithKeys(fn ($key) => [$key => $this->series($key)])
+                ->all(),
+        ]);
+    }
+
+    protected function period(Request $request): string
+    {
+        $period = strtoupper((string) $request->query('period', self::DEFAULT_RANGE));
+
+        return array_key_exists($period, self::RANGES) ? $period : self::DEFAULT_RANGE;
+    }
+
+    /** All the period-scoped pieces, shared by the page and the JSON endpoint. */
+    protected function build(string $period): array
+    {
+        $range = $this->range($period);
+        $stats = $this->headlineStats($range);
+        $byCategory = $this->salesByCategory($range['from'], $range['to']);
+        $topProducts = $this->topProducts($range['from'], $range['to']);
+        $meta = self::RANGES[$period];
+
+        return [
+            'rangeMeta' => $meta,
+            'stats' => $stats,
+            'categories' => $byCategory['rows'],
+            'categoryTotal' => $byCategory['total'],
+            'topProducts' => $topProducts,
+            'sparkline' => $this->series($period)['rev'],
+            'donutHtml' => view('admin.partials.dashboard-donut', [
+                'categories' => $byCategory['rows'],
+                'categoryTotal' => $byCategory['total'],
+                'periodLabel' => $meta['label'],
+            ])->render(),
+            'topHtml' => view('admin.partials.dashboard-top', [
+                'topProducts' => $topProducts,
+            ])->render(),
+            'deltaHtml' => [
+                'revenue' => view('admin.partials.delta', ['value' => $stats['revenue_delta']])->render(),
+                'orders' => view('admin.partials.delta', ['value' => $stats['orders_delta']])->render(),
+                'customers' => view('admin.partials.delta', ['value' => $stats['customers_delta']])->render(),
+                'aov' => view('admin.partials.delta', ['value' => $stats['aov_delta']])->render(),
+            ],
+        ];
     }
 
     /** Build the [from, to] window for a range key. */
@@ -146,9 +207,7 @@ class DashboardController extends Controller
         $labels = [];
         for ($i = 0; $i < $buckets; $i++) {
             $start = $range['from']->copy()->addDays((int) round($i * $per));
-            $labels[] = $key === '7D'
-                ? $start->format('D')
-                : ($key === '90D' ? $start->format('j M') : $start->format('j M'));
+            $labels[] = $key === '7D' ? $start->format('D') : $start->format('j M');
         }
 
         return ['labels' => $labels, 'rev' => $rev, 'ord' => $ord];

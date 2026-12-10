@@ -186,4 +186,78 @@ class AdminDashboardTest extends TestCase
             ]))
             ->json('recordsFiltered');
     }
+
+    /* ---------------- range switcher ---------------- */
+
+    public function test_the_range_endpoint_returns_the_payload_the_bell_needs(): void
+    {
+        $this->seedOrder('HB00000001', 800, 'delivered', now()->subDays(2));
+
+        $r = $this->actingAs($this->admin)->getJson('/admin/overview/data?period=7D')->assertOk();
+
+        $this->assertSame('7D', $r->json('period'));
+        $this->assertSame('last 7 days', $r->json('range.label'));
+        $this->assertSame(800, $r->json('stats.revenue'));
+        $this->assertCount(7, $r->json('spark'));
+        $this->assertArrayHasKey('7D', $r->json('charts'));
+        $this->assertArrayHasKey('30D', $r->json('charts'));
+        $this->assertArrayHasKey('90D', $r->json('charts'));
+        $this->assertStringContainsString('donut-wrap', $r->json('donut'));
+        $this->assertStringContainsString('products-list', $r->json('top'));
+    }
+
+    public function test_the_range_endpoint_scopes_revenue_to_the_chosen_window(): void
+    {
+        $this->seedOrder('HB00000001', 800, 'delivered', now()->subDays(2));   // inside 7D
+        $this->seedOrder('HB00000002', 400, 'delivered', now()->subDays(20));  // only inside 30D/90D
+        $this->seedOrder('HB00000003', 100, 'delivered', now()->subDays(60));  // only inside 90D
+
+        $week = $this->actingAs($this->admin)->getJson('/admin/overview/data?period=7D')->json('stats');
+        $month = $this->actingAs($this->admin)->getJson('/admin/overview/data?period=30D')->json('stats');
+        $quarter = $this->actingAs($this->admin)->getJson('/admin/overview/data?period=90D')->json('stats');
+
+        $this->assertSame(800, $week['revenue']);
+        $this->assertSame(1, $week['orders']);
+
+        $this->assertSame(1200, $month['revenue']);
+        $this->assertSame(2, $month['orders']);
+
+        $this->assertSame(1300, $quarter['revenue']);
+        $this->assertSame(3, $quarter['orders']);
+    }
+
+    public function test_an_unknown_period_falls_back_to_seven_days(): void
+    {
+        $this->seedOrder('HB00000001', 800, 'delivered', now()->subDay());
+
+        $r = $this->actingAs($this->admin)->getJson('/admin/overview/data?period=bogus')->assertOk();
+
+        $this->assertSame('7D', $r->json('period'));
+        $this->assertSame(800, $r->json('stats.revenue'));
+    }
+
+    public function test_the_dashboard_honours_the_period_query_string(): void
+    {
+        $this->seedOrder('HB00000001', 800, 'delivered', now()->subDay());
+
+        $this->actingAs($this->admin)
+            ->get('/admin?period=30D')
+            ->assertOk()
+            ->assertSee('window.__PERIOD__ = "30D";', false)
+            ->assertSee('Total revenue · last 30 days')
+            ->assertSee('data-period="30D" role="tab"', false);
+    }
+
+    public function test_the_dashboard_marks_the_active_range_tab(): void
+    {
+        $html = $this->actingAs($this->admin)->get('/admin?period=90D')->assertOk()->getContent();
+
+        $this->assertMatchesRegularExpression('/class="is-active" data-period="90D"/', $html);
+        $this->assertMatchesRegularExpression('/data-period="7D" role="tab"\s+aria-selected="false"/', $html);
+    }
+
+    public function test_the_range_endpoint_is_admin_only(): void
+    {
+        $this->get('/admin/overview/data')->assertRedirect('/admin/login');
+    }
 }
